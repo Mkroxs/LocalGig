@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Admin.AdminGigsPage"
+            Title="Gigs &amp; Categories">
+    <Grid RowDefinitions="Auto,*">
+        <c:ChipGroup x:Name="Mode" Items="Gigs|Categories" Padding="16,12" SelectionChanged="OnMode" />
+
+        <!-- all gigs (reported first) -->
+        <CollectionView Grid.Row="1" x:Name="GigList" Margin="16,0">
+            <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="8" /></CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}" Padding="14">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
+                                <c:StatusPill Grid.Column="1" Text="{Binding Status}" VerticalOptions="Start" />
+                            </Grid>
+                            <Label Text="{Binding MetaText}" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding ClientLine}" Style="{StaticResource Caption}" />
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                                <Border BackgroundColor="{StaticResource DangerLight}" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,3" HorizontalOptions="Start" IsVisible="{Binding IsReported}">
+                                    <Label Text="{Binding ReportText}" FontSize="11" FontFamily="InterBold" TextColor="{StaticResource Danger}" />
+                                </Border>
+                                <Button Grid.Column="1" Text="Remove" Style="{StaticResource SmallDangerOutlineButton}" IsVisible="{Binding CanEdit}" Clicked="OnRemove" CommandParameter="{Binding .}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- categories -->
+        <CollectionView Grid.Row="1" x:Name="CatList" Margin="16,0" IsVisible="False">
+            <CollectionView.Header>
+                <Button Text="+ Add Category" Clicked="OnAddCategory" Margin="0,0,0,10" HeightRequest="46" />
+            </CollectionView.Header>
+            <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="8" /></CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}" Padding="14,10">
+                        <Grid ColumnDefinitions="40,*,Auto,Auto" ColumnSpacing="10">
+                            <Border Style="{StaticResource IconBox}" WidthRequest="40" HeightRequest="40">
+                                <Image Source="ic_briefcase.png" WidthRequest="20" HeightRequest="20" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding Name}" FontFamily="InterBold" />
+                                <Label Text="{Binding CountText}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="2" Text="Edit" Style="{StaticResource SmallOutlineButton}" VerticalOptions="Center" Clicked="OnEditCategory" CommandParameter="{Binding .}" />
+                            <Button Grid.Column="3" Text="Delete" Style="{StaticResource SmallDangerOutlineButton}" VerticalOptions="Center" Clicked="OnDeleteCategory" CommandParameter="{Binding .}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</v:BasePage>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Shared.ProfilePage"
+            Shell.NavBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="16,24,16,28" Spacing="12">
+            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                <c:Avatar x:Name="Av" Size="84" HorizontalOptions="Center" />
+                <Label x:Name="NameLabel" FontFamily="InterExtraBold" FontSize="20" HorizontalOptions="Center" />
+                <Label x:Name="EmailLabel" Style="{StaticResource Caption}" HorizontalOptions="Center" />
+                <c:StatusPill x:Name="RolePill" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- menu -->
+            <Border Style="{StaticResource Card}" Padding="4">
+                <VerticalStackLayout>
+                    <Button x:Name="WorkerProfileButton" Text="Worker profile (skills, rate, bio)  ›" Style="{StaticResource LinkButton}" Clicked="OnWorkerProfile" />
+                    <Button Text="Notifications  ›" Style="{StaticResource LinkButton}" Clicked="OnNotifications" />
+                    <Button Text="Transaction history  ›" Style="{StaticResource LinkButton}" Clicked="OnHistory" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- edit profile -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout>
+                    <Label Text="Edit profile" Style="{StaticResource Section}" />
+                    <Label Text="Full name" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBox}"><Entry x:Name="NameEntry" /></Border>
+                    <Label Text="Mobile number" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBox}"><Entry x:Name="PhoneEntry" Keyboard="Telephone" /></Border>
+                    <Label Text="Barangay" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBox}"><Entry x:Name="BrgyEntry" /></Border>
+                    <Button Text="Save Changes" Clicked="OnSaveProfile" Margin="0,16,0,0" HeightRequest="46" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- change password -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout>
+                    <Label Text="Change password" Style="{StaticResource Section}" />
+                    <Label Text="Current password" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBox}"><Entry x:Name="CurrentPw" IsPassword="True" /></Border>
+                    <Label Text="New password" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBox}"><Entry x:Name="NewPw" IsPassword="True" Placeholder="At least 6 characters" /></Border>
+                    <Button Text="Update Password" Style="{StaticResource OutlineButton}" Clicked="OnChangePassword" Margin="0,16,0,0" HeightRequest="46" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Log Out" Style="{StaticResource DangerOutlineButton}" Clicked="OnLogout" />
+            <Button Text="Reset demo data" Style="{StaticResource LinkButton}" TextColor="{StaticResource TextSecondary}" Clicked="OnReset" />
+        </VerticalStackLayout>
+    </ScrollView>
+</v:BasePage>

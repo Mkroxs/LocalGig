@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Local Gig design system colors (see DESIGN-SYSTEM.md in the prototype folder) -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Color x:Key="Primary">#0E7C66</Color>
+    <Color x:Key="PrimaryDark">#095C4C</Color>
+    <Color x:Key="PrimaryLight">#E3F4EF</Color>
+    <Color x:Key="Accent">#F59E0B</Color>
+    <Color x:Key="PageBg">#F4F6F5</Color>
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <Color x:Key="Line">#E3E7E5</Color>
+    <Color x:Key="TextPrimary">#1B2421</Color>
+    <Color x:Key="TextSecondary">#6B7672</Color>
+    <Color x:Key="Placeholder">#A3ACA9</Color>
+    <Color x:Key="Danger">#DC2626</Color>
+    <Color x:Key="DangerLight">#FEE2E2</Color>
+    <Color x:Key="Success">#15803D</Color>
+    <Color x:Key="SuccessLight">#DCFCE7</Color>
+    <Color x:Key="WorkerBlue">#2563EB</Color>
+    <Color x:Key="AdminPurple">#7C3AED</Color>
+    <Color x:Key="Muted">#EEF1F0</Color>
+    <Color x:Key="DisputeBg">#FFEDD5</Color>
+    <Color x:Key="DisputeText">#9A3412</Color>
+    <Color x:Key="ConfirmBg">#EDE9FE</Color>
+    <Color x:Key="ConfirmText">#5B21B6</Color>
+</ResourceDictionary>

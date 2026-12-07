@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Worker.MyApplicationsPage"
+            Title="My Applications">
+    <Grid RowDefinitions="Auto,*">
+        <c:ChipGroup x:Name="Filter" Items="All|Pending|Accepted|Rejected" Padding="16,12" SelectionChanged="OnFilter" />
+        <RefreshView Grid.Row="1" x:Name="Refresher" Refreshing="OnRefresh">
+            <CollectionView x:Name="List" Margin="16,0">
+                <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="10" /></CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Padding="14">
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Text="{Binding GigTitle}" Style="{StaticResource CardTitle}" />
+                                    <c:StatusPill Grid.Column="1" Text="{Binding Status}" VerticalOptions="Start" />
+                                </Grid>
+                                <Label Text="{Binding ClientLine}" Style="{StaticResource Caption}" />
+                                <Label Text="{Binding AppliedText}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                            <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnTapped" CommandParameter="{Binding .}" /></Border.GestureRecognizers>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <Label Text="No applications yet. Find a gig and apply!" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" Margin="0,40" />
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</v:BasePage>

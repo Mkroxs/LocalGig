@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            x:Class="LocalGig.Views.Shared.ReceiptPage"
+            Title="Receipt">
+    <ScrollView>
+        <VerticalStackLayout Padding="16,16,16,28" Spacing="14">
+            <Border Style="{StaticResource Card}" Padding="20">
+                <VerticalStackLayout Spacing="10">
+                    <Border BackgroundColor="{StaticResource SuccessLight}" StrokeThickness="0" StrokeShape="Ellipse" WidthRequest="64" HeightRequest="64" HorizontalOptions="Center">
+                        <Label Text="✓" FontSize="30" FontFamily="InterExtraBold" TextColor="{StaticResource Success}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="Payment completed" FontFamily="InterExtraBold" FontSize="20" HorizontalOptions="Center" />
+                    <Label x:Name="TotalLabel" Style="{StaticResource BigNumber}" TextColor="{StaticResource Primary}" HorizontalOptions="Center" />
+                    <Label x:Name="DateLabel" Style="{StaticResource Caption}" HorizontalOptions="Center" />
+                    <BoxView HeightRequest="1" Color="{StaticResource Line}" Margin="0,6" />
+                    <Grid ColumnDefinitions="*,Auto"><Label Text="Reference no." TextColor="{StaticResource TextSecondary}" /><Label Grid.Column="1" x:Name="RefLabel" FontFamily="InterBold" /></Grid>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12"><Label Text="Gig" TextColor="{StaticResource TextSecondary}" /><Label Grid.Column="1" x:Name="GigLabel" FontFamily="InterBold" HorizontalTextAlignment="End" /></Grid>
+                    <Grid ColumnDefinitions="*,Auto"><Label Text="Client" TextColor="{StaticResource TextSecondary}" /><Label Grid.Column="1" x:Name="ClientLabel" FontFamily="InterBold" /></Grid>
+                    <Grid ColumnDefinitions="*,Auto"><Label Text="Worker" TextColor="{StaticResource TextSecondary}" /><Label Grid.Column="1" x:Name="WorkerLabel" FontFamily="InterBold" /></Grid>
+                    <Grid ColumnDefinitions="*,Auto"><Label Text="Payment method" TextColor="{StaticResource TextSecondary}" /><Label Grid.Column="1" x:Name="MethodLabel" FontFamily="InterBold" /></Grid>
+                    <Grid ColumnDefinitions="*,Auto"><Label Text="Service fee (5%)" TextColor="{StaticResource TextSecondary}" /><Label Grid.Column="1" x:Name="FeeLabel" FontFamily="InterBold" /></Grid>
+                    <Grid ColumnDefinitions="*,Auto"><Label Text="Worker received" TextColor="{StaticResource TextSecondary}" /><Label Grid.Column="1" x:Name="NetLabel" FontFamily="InterBold" TextColor="{StaticResource Success}" /></Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- rating -->
+            <Border x:Name="RateCard" Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label x:Name="RateTitle" Style="{StaticResource Section}" />
+                    <HorizontalStackLayout x:Name="Stars" Spacing="6" HorizontalOptions="Center" />
+                    <Border Style="{StaticResource InputBox}" HeightRequest="90">
+                        <Editor x:Name="CommentEditor" Placeholder="Share a short comment (optional)" />
+                    </Border>
+                    <Button Text="Submit Review" Clicked="OnSubmit" />
+                </VerticalStackLayout>
+            </Border>
+            <Label x:Name="RatedLabel" Text="✓ Thanks! You already rated this job." TextColor="{StaticResource Success}" FontFamily="InterBold" HorizontalOptions="Center" IsVisible="False" />
+
+            <Button Text="Done" Style="{StaticResource OutlineButton}" Clicked="OnDone" />
+        </VerticalStackLayout>
+    </ScrollView>
+</v:BasePage>

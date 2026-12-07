@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Admin.AdminUsersPage"
+            Title="Manage Users">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Border Style="{StaticResource InputBox}" Margin="16,12,16,0">
+            <Grid ColumnDefinitions="Auto,*">
+                <Image Source="ic_search.png" WidthRequest="18" HeightRequest="18" Opacity="0.6" />
+                <Entry Grid.Column="1" x:Name="SearchEntry" Placeholder="Search name, email or role" Margin="8,0,0,0" TextChanged="OnSearch" />
+            </Grid>
+        </Border>
+        <c:ChipGroup Grid.Row="1" x:Name="RoleChips" Items="All|Client|Worker|Admin" Padding="16,10" SelectionChanged="OnRole" />
+        <CollectionView Grid.Row="2" x:Name="List" Margin="16,0">
+            <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="8" /></CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}" Padding="12">
+                        <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="12">
+                            <c:Avatar Initials="{Binding Initials}" Size="44" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label Text="{Binding Name}" FontFamily="InterBold" />
+                                <Label Text="{Binding Sub}" Style="{StaticResource Caption}" LineBreakMode="TailTruncation" />
+                                <HorizontalStackLayout Spacing="6">
+                                    <c:StatusPill Text="{Binding Role}" />
+                                    <c:StatusPill Text="{Binding StatusText}" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                            <Button Grid.Column="2" Text="{Binding ActionText}" Style="{StaticResource SmallDangerOutlineButton}" IsVisible="{Binding CanBlock}" VerticalOptions="Center"
+                                    Clicked="OnBlock" CommandParameter="{Binding .}" />
+                        </Grid>
+                        <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnTapped" CommandParameter="{Binding .}" /></Border.GestureRecognizers>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Text="No users found." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" Margin="0,40" />
+            </CollectionView.EmptyView>
+        </CollectionView>
+    </Grid>
+</v:BasePage>

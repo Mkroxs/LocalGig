@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            x:Class="LocalGig.Views.Auth.LoginPage"
+            BackgroundColor="White">
+    <ScrollView>
+        <VerticalStackLayout>
+            <!-- header -->
+            <Grid HeightRequest="280">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#12917A" Offset="0" />
+                        <GradientStop Color="#0E7C66" Offset="1" />
+                    </LinearGradientBrush>
+                </Grid.Background>
+                <VerticalStackLayout VerticalOptions="Center" Spacing="8">
+                    <Image Source="logo.png" WidthRequest="72" HeightRequest="72" />
+                    <Label Text="Local Gig" FontFamily="InterExtraBold" FontSize="26" TextColor="White" HorizontalOptions="Center" />
+                    <Label Text="Welcome back! Sign in to continue." TextColor="#E6FFFFFF" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <VerticalStackLayout Padding="24,18" Spacing="0">
+                <Label Text="Email" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBox}">
+                    <Entry x:Name="EmailEntry" Placeholder="you@email.com" Keyboard="Email" ReturnType="Next" />
+                </Border>
+                <Label Text="Password" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBox}">
+                    <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True" ReturnType="Go" Completed="OnSignIn" />
+                </Border>
+                <Label x:Name="ErrorLabel" Style="{StaticResource ErrorText}" IsVisible="False" Margin="0,12,0,0" />
+                <Button Text="Sign In" Clicked="OnSignIn" Margin="0,20,0,0" />
+                <HorizontalStackLayout HorizontalOptions="Center" Margin="0,18,0,0" Spacing="6">
+                    <Label Text="Don't have an account?" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                    <Label Text="Create account" Style="{StaticResource Link}" VerticalOptions="Center">
+                        <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnRegister" /></Label.GestureRecognizers>
+                    </Label>
+                </HorizontalStackLayout>
+
+                <!-- demo accounts (for evaluation) -->
+                <Border Style="{StaticResource Card}" Margin="0,28,0,0" BackgroundColor="{StaticResource PageBg}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Demo accounts" Style="{StaticResource CardTitle}" />
+                        <Label Text="Tap one to fill in the sign-in form." Style="{StaticResource Caption}" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Button Text="Client" Style="{StaticResource SmallOutlineButton}" Clicked="OnDemo" CommandParameter="maria@localgig.com|maria123" />
+                            <Button Grid.Column="1" Text="Worker" Style="{StaticResource SmallOutlineButton}" Clicked="OnDemo" CommandParameter="juan@localgig.com|juan123" />
+                            <Button Grid.Column="2" Text="Admin" Style="{StaticResource SmallOutlineButton}" Clicked="OnDemo" CommandParameter="admin@localgig.com|admin123" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</v:BasePage>

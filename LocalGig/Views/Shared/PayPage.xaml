@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            x:Class="LocalGig.Views.Shared.PayPage"
+            Title="Confirm &amp; Pay">
+    <ScrollView>
+        <VerticalStackLayout Padding="16,12,16,28" Spacing="12">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label x:Name="RefLabel" Style="{StaticResource Caption}" FontFamily="InterBold" />
+                    <Label x:Name="GigLabel" Style="{StaticResource CardTitle}" />
+                    <Label x:Name="WorkerLabel" Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Payment method" Style="{StaticResource Section}" Margin="4,6,0,0" />
+            <Border x:Name="WalletOption" Style="{StaticResource Card}" Padding="14">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border x:Name="WalletDot" WidthRequest="22" HeightRequest="22" StrokeShape="Ellipse" StrokeThickness="2" />
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="Local Gig Wallet" FontFamily="InterBold" />
+                        <Label x:Name="BalanceLabel" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                    <Image Grid.Column="2" Source="ic_wallet.png" WidthRequest="22" HeightRequest="22" />
+                </Grid>
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnWallet" /></Border.GestureRecognizers>
+            </Border>
+            <Border x:Name="CashOption" Style="{StaticResource Card}" Padding="14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border x:Name="CashDot" WidthRequest="22" HeightRequest="22" StrokeShape="Ellipse" StrokeThickness="2" />
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="Cash" FontFamily="InterBold" />
+                        <Label Text="Pay the worker in person. They confirm receiving it." Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                </Grid>
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCash" /></Border.GestureRecognizers>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto"><Label Text="Job amount" TextColor="{StaticResource TextSecondary}" /><Label Grid.Column="1" x:Name="AmountLabel" FontFamily="InterBold" /></Grid>
+                    <Grid ColumnDefinitions="*,Auto"><Label Text="Service fee (5%, from the worker's share)" TextColor="{StaticResource TextSecondary}" /><Label Grid.Column="1" x:Name="FeeLabel" FontFamily="InterBold" /></Grid>
+                    <Grid ColumnDefinitions="*,Auto"><Label Text="Worker receives" TextColor="{StaticResource TextSecondary}" /><Label Grid.Column="1" x:Name="NetLabel" FontFamily="InterBold" /></Grid>
+                    <BoxView HeightRequest="1" Color="{StaticResource Line}" />
+                    <Grid ColumnDefinitions="*,Auto"><Label Text="You pay" FontFamily="InterExtraBold" FontSize="16" /><Label Grid.Column="1" x:Name="TotalLabel" Style="{StaticResource Money}" FontSize="20" /></Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="ShortBanner" Style="{StaticResource Banner}" BackgroundColor="{StaticResource DangerLight}" IsVisible="False">
+                <VerticalStackLayout Spacing="8">
+                    <Label x:Name="ShortLabel" FontSize="13" TextColor="{StaticResource Danger}" />
+                    <Button Text="Cash In now" Style="{StaticResource SmallDangerOutlineButton}" HorizontalOptions="Start" Clicked="OnCashIn" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="🔒 The debit, the worker's credit, the fee and the status change are saved together in one database transaction. If any step fails, nothing is saved." Style="{StaticResource Caption}" />
+            <Button x:Name="PayButton" Text="Pay Now" Clicked="OnPay" />
+        </VerticalStackLayout>
+    </ScrollView>
+</v:BasePage>

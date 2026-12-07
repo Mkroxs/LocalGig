@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Client.ClientHomePage"
+            Shell.NavBarIsVisible="False">
+    <RefreshView x:Name="Refresher" Refreshing="OnRefresh">
+        <ScrollView>
+            <VerticalStackLayout>
+                <!-- green header with greeting -->
+                <Grid HeightRequest="190" Padding="20,28,20,0" ColumnDefinitions="*,Auto" VerticalOptions="Start">
+                    <Grid.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#12917A" Offset="0" />
+                            <GradientStop Color="#0E7C66" Offset="1" />
+                        </LinearGradientBrush>
+                    </Grid.Background>
+                    <VerticalStackLayout Spacing="2">
+                        <Label x:Name="GreetingLabel" Text="Good morning," TextColor="#D9FFFFFF" FontSize="14" />
+                        <Label x:Name="NameLabel" FontFamily="InterExtraBold" FontSize="24" TextColor="White" />
+                        <Label x:Name="BrgyLabel" TextColor="#E6FFFFFF" FontSize="13" Margin="0,4,0,0" />
+                    </VerticalStackLayout>
+                    <Grid Grid.Column="1" WidthRequest="44" HeightRequest="44" VerticalOptions="Start">
+                        <Border BackgroundColor="#2EFFFFFF" StrokeThickness="0" StrokeShape="Ellipse" />
+                        <Image Source="ic_bell.png" WidthRequest="22" HeightRequest="22" />
+                        <Border x:Name="UnreadDot" BackgroundColor="{StaticResource Accent}" StrokeThickness="0" StrokeShape="Ellipse"
+                                WidthRequest="10" HeightRequest="10" HorizontalOptions="End" VerticalOptions="Start" Margin="0,8,8,0" IsVisible="False" />
+                        <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnBell" /></Grid.GestureRecognizers>
+                    </Grid>
+                </Grid>
+
+                <!-- wallet card overlapping the header -->
+                <Border Style="{StaticResource Card}" Margin="16,-50,16,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Wallet balance" Style="{StaticResource Caption}" FontSize="13" />
+                            <Label x:Name="BalanceLabel" Style="{StaticResource BigNumber}" FontSize="30" />
+                            <Label x:Name="WalletSub" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="+ Cash In" Style="{StaticResource SmallOutlineButton}" VerticalOptions="Start" Clicked="OnCashIn" />
+                    </Grid>
+                </Border>
+
+                <Grid ColumnDefinitions="*,Auto" Margin="20,22,20,8">
+                    <Label Text="Active gigs" Style="{StaticResource Section}" />
+                    <Label Grid.Column="1" Text="See all" Style="{StaticResource Link}">
+                        <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnSeeAll" /></Label.GestureRecognizers>
+                    </Label>
+                </Grid>
+                <VerticalStackLayout x:Name="GigList" Spacing="10" Margin="16,0">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Padding="14">
+                                <Grid ColumnDefinitions="52,*,Auto" ColumnSpacing="12">
+                                    <Border Style="{StaticResource IconBox}" WidthRequest="52" HeightRequest="52">
+                                        <Image Source="ic_briefcase.png" WidthRequest="24" HeightRequest="24" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+                                        <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding MetaText}" Style="{StaticResource Caption}" />
+                                        <Label Text="{Binding ApplicantText}" Style="{StaticResource Caption}" TextColor="{StaticResource Primary}" IsVisible="{Binding CanEdit}" />
+                                    </VerticalStackLayout>
+                                    <c:StatusPill Grid.Column="2" Text="{Binding Status}" VerticalOptions="Start" />
+                                </Grid>
+                                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnGigTapped" CommandParameter="{Binding .}" /></Border.GestureRecognizers>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                    <BindableLayout.EmptyView>
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="No active gigs yet." Style="{StaticResource CardTitle}" />
+                                <Label Text="Post what you need done and workers nearby will apply." Style="{StaticResource Caption}" />
+                                <Button Text="Post a Gig" Clicked="OnPost" HeightRequest="44" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </BindableLayout.EmptyView>
+                </VerticalStackLayout>
+
+                <Label Text="Recent activity" Style="{StaticResource Section}" Margin="20,22,20,8" />
+                <Border Style="{StaticResource Card}" Margin="16,0,16,24" Padding="14,4">
+                    <VerticalStackLayout x:Name="ActivityList">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12" Padding="0,10">
+                                    <Border BackgroundColor="{Binding IsIn, Converter={StaticResource InOutBg}}" StrokeThickness="0" StrokeShape="Ellipse" WidthRequest="40" HeightRequest="40">
+                                        <Image Source="ic_wallet.png" WidthRequest="18" HeightRequest="18" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                        <Label Text="{Binding Description}" FontFamily="InterBold" FontSize="14" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding WhenText}" Style="{StaticResource Caption}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="{Binding AmountText}" FontFamily="InterBold" VerticalOptions="Center"
+                                           TextColor="{Binding IsIn, Converter={StaticResource InOutColor}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                        <BindableLayout.EmptyView>
+                            <Label Text="No activity yet." Style="{StaticResource Caption}" Padding="0,12" />
+                        </BindableLayout.EmptyView>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</v:BasePage>

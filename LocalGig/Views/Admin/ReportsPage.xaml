@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Admin.ReportsPage"
+            Title="Reports">
+    <ScrollView>
+        <VerticalStackLayout Padding="16,12,16,28" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="6">
+                <Border Style="{StaticResource InputBox}" HeightRequest="42"><DatePicker x:Name="FromDate" Format="MMM d, yyyy" FontSize="13" DateSelected="OnDate" /></Border>
+                <Label Grid.Column="1" Text="to" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                <Border Grid.Column="2" Style="{StaticResource InputBox}" HeightRequest="42"><DatePicker x:Name="ToDate" Format="MMM d, yyyy" FontSize="13" DateSelected="OnDate" /></Border>
+            </Grid>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Platform revenue (5% fees)" Style="{StaticResource Caption}" />
+                    <Label x:Name="RevenueLabel" Style="{StaticResource BigNumber}" TextColor="{StaticResource Primary}" FontSize="30" />
+                    <Label x:Name="RevenueSub" Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Revenue per week" Style="{StaticResource Section}" Margin="4,6,0,0" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout x:Name="WeekBars" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <VerticalStackLayout Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Label}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                    <Label Grid.Column="1" Text="{Binding ValueText}" FontSize="12" FontFamily="InterBold" />
+                                </Grid>
+                                <Border HeightRequest="12" WidthRequest="{Binding BarWidth}" HorizontalOptions="Start" BackgroundColor="{Binding BarColor}" StrokeThickness="0" StrokeShape="RoundRectangle 6" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                    <BindableLayout.EmptyView><Label Text="No completed transactions in this range." Style="{StaticResource Caption}" /></BindableLayout.EmptyView>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Transactions by category" Style="{StaticResource Section}" Margin="4,6,0,0" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout x:Name="CatBars" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="90,*,Auto" ColumnSpacing="8">
+                                <Label Text="{Binding Label}" FontSize="13" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                <Border Grid.Column="1" HeightRequest="14" WidthRequest="{Binding BarWidth}" HorizontalOptions="Start" BackgroundColor="{Binding BarColor}" StrokeThickness="0" StrokeShape="RoundRectangle 7" VerticalOptions="Center" />
+                                <Label Grid.Column="2" Text="{Binding ValueText}" FontSize="12" FontFamily="InterBold" VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                    <BindableLayout.EmptyView><Label Text="No data." Style="{StaticResource Caption}" /></BindableLayout.EmptyView>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Top workers" Style="{StaticResource Section}" Margin="4,6,0,0" />
+            <Border Style="{StaticResource Card}" Padding="14,4">
+                <VerticalStackLayout x:Name="TopList">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="24,40,*,Auto" ColumnSpacing="10" Padding="0,10">
+                                <Label Text="{Binding Rank}" FontFamily="InterExtraBold" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                                <c:Avatar Grid.Column="1" Initials="{Binding Initials}" Size="40" Fill="{StaticResource WorkerBlue}" />
+                                <VerticalStackLayout Grid.Column="2" VerticalOptions="Center">
+                                    <Label Text="{Binding Name}" FontFamily="InterBold" />
+                                    <Label Text="{Binding Sub}" Style="{StaticResource Caption}" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="3" Text="{Binding EarnedText}" Style="{StaticResource Money}" VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                    <BindableLayout.EmptyView><Label Text="No data." Style="{StaticResource Caption}" Padding="0,12" /></BindableLayout.EmptyView>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</v:BasePage>

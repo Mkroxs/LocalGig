@@ -1,0 +1,17 @@
+# This folder holds other work too: only the Local Gig project is uploaded.
+/*
+!/.gitignore
+!/README.md
+!/LocalGig/
+!/LocalGig.Tests/
+
+# Build output and editor files
+bin/
+obj/
+.vs/
+*.user
+*.db3
+
+# Keep only the installable app from the publish folder
+/LocalGig/publish/*
+!/LocalGig/publish/com.localgig.app-Signed.apk

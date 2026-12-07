@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            x:Class="LocalGig.Views.Shared.NotificationsPage"
+            Title="Notifications">
+    <CollectionView x:Name="List" Margin="16,0">
+        <CollectionView.Header><BoxView HeightRequest="12" Color="Transparent" /></CollectionView.Header>
+        <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="8" /></CollectionView.ItemsLayout>
+        <CollectionView.ItemTemplate>
+            <DataTemplate>
+                <Border Style="{StaticResource Card}" Padding="14" BackgroundColor="{Binding Bg}">
+                    <Grid ColumnDefinitions="10,*" ColumnSpacing="10">
+                        <Border BackgroundColor="{StaticResource Accent}" StrokeThickness="0" StrokeShape="Ellipse" WidthRequest="8" HeightRequest="8" VerticalOptions="Start" Margin="0,6,0,0" IsVisible="{Binding Unread}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="{Binding N.Title}" FontFamily="InterBold" />
+                            <Label Text="{Binding N.Body}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                            <Label Text="{Binding When}" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+        <CollectionView.EmptyView>
+            <Label Text="You're all caught up." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" Margin="0,40" />
+        </CollectionView.EmptyView>
+    </CollectionView>
+</v:BasePage>

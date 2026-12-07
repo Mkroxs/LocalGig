@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Worker.FindGigsPage"
+            Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <!-- header + search -->
+        <Grid Style="{StaticResource Header}" BackgroundColor="{StaticResource WorkerBlue}" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" Padding="20,24,20,18">
+            <VerticalStackLayout>
+                <Label x:Name="HelloLabel" Style="{StaticResource OnHeader}" FontFamily="InterExtraBold" FontSize="22" />
+                <Label x:Name="SubLabel" TextColor="#D9FFFFFF" FontSize="13" />
+            </VerticalStackLayout>
+            <Grid Grid.Column="1" WidthRequest="44" HeightRequest="44">
+                <Border BackgroundColor="#2EFFFFFF" StrokeThickness="0" StrokeShape="Ellipse" />
+                <Image Source="ic_bell.png" WidthRequest="22" HeightRequest="22" />
+                <Border x:Name="UnreadDot" BackgroundColor="{StaticResource Accent}" StrokeThickness="0" StrokeShape="Ellipse"
+                        WidthRequest="10" HeightRequest="10" HorizontalOptions="End" VerticalOptions="Start" Margin="0,8,8,0" IsVisible="False" />
+                <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnBell" /></Grid.GestureRecognizers>
+            </Grid>
+            <Border Grid.Row="1" Grid.ColumnSpan="2" BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,0" HeightRequest="46" Margin="0,14,0,0">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Image Source="ic_search.png" WidthRequest="18" HeightRequest="18" Opacity="0.6" />
+                    <Entry Grid.Column="1" x:Name="SearchEntry" Placeholder="Search gigs (e.g. plumbing, tutor)" ReturnType="Search" Completed="OnSearch" Margin="8,0,0,0" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <c:ChipGroup Grid.Row="1" x:Name="CategoryChips" Padding="16,12,16,4" SelectionChanged="OnCategory" />
+
+        <!-- more filters -->
+        <VerticalStackLayout Grid.Row="2" Padding="16,4,16,8">
+            <Label x:Name="FilterToggle" Text="▸ More filters (barangay, budget)" Style="{StaticResource Link}" FontSize="13">
+                <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnToggleFilters" /></Label.GestureRecognizers>
+            </Label>
+            <Grid x:Name="FilterBox" IsVisible="False" ColumnDefinitions="*,*,*" ColumnSpacing="8" Margin="0,8,0,0" RowDefinitions="Auto,Auto" RowSpacing="8">
+                <Border Style="{StaticResource InputBox}" HeightRequest="42"><Entry x:Name="BrgyEntry" Placeholder="Barangay" FontSize="13" /></Border>
+                <Border Grid.Column="1" Style="{StaticResource InputBox}" HeightRequest="42"><Entry x:Name="MinEntry" Placeholder="Min ₱" Keyboard="Numeric" FontSize="13" /></Border>
+                <Border Grid.Column="2" Style="{StaticResource InputBox}" HeightRequest="42"><Entry x:Name="MaxEntry" Placeholder="Max ₱" Keyboard="Numeric" FontSize="13" /></Border>
+                <Button Grid.Row="1" Grid.ColumnSpan="2" Text="Apply filters" Style="{StaticResource SmallButton}" Clicked="OnSearch" />
+                <Button Grid.Row="1" Grid.Column="2" Text="Clear" Style="{StaticResource SmallOutlineButton}" Clicked="OnClear" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <RefreshView Grid.Row="3" x:Name="Refresher" Refreshing="OnRefresh">
+            <CollectionView x:Name="List" Margin="16,0">
+                <CollectionView.Header>
+                    <Label x:Name="CountLabel" Style="{StaticResource Caption}" Margin="2,0,0,8" />
+                </CollectionView.Header>
+                <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="10" /></CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Padding="14">
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
+                                    <Label Grid.Column="1" Text="{Binding BudgetText}" Style="{StaticResource Money}" />
+                                </Grid>
+                                <Label Text="{Binding ClientLine}" Style="{StaticResource Caption}" />
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                    <Border BackgroundColor="{StaticResource PrimaryLight}" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,3">
+                                        <Label Text="{Binding CategoryName}" FontSize="11" FontFamily="InterBold" TextColor="{StaticResource Primary}" />
+                                    </Border>
+                                    <Label Grid.Column="1" Text="{Binding Gig.ScheduleDate, StringFormat='{0:MMM d · h:mm tt}'}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="✓ Applied" FontSize="12" FontFamily="InterBold" TextColor="{StaticResource Success}" IsVisible="{Binding AlreadyApplied}" VerticalOptions="Center" />
+                                </Grid>
+                            </VerticalStackLayout>
+                            <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnTapped" CommandParameter="{Binding .}" /></Border.GestureRecognizers>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <Label Text="No open gigs match your search." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" Margin="0,40" />
+                </CollectionView.EmptyView>
+                <CollectionView.Footer><BoxView HeightRequest="16" Color="Transparent" /></CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</v:BasePage>

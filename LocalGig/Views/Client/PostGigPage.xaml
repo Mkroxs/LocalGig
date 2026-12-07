@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Client.PostGigPage"
+            Title="Post a Gig">
+    <ScrollView>
+        <VerticalStackLayout Padding="16,4,16,28">
+            <Label Text="Gig title" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBox}"><Entry x:Name="TitleEntry" Placeholder="What do you need done?" MaxLength="80" /></Border>
+
+            <Label Text="Category" Style="{StaticResource FieldLabel}" />
+            <c:ChipGroup x:Name="CategoryChips" />
+
+            <Label Text="Budget" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBox}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Label Text="₱" FontFamily="InterBold" FontSize="16" VerticalOptions="Center" Margin="0,0,4,0" />
+                    <Entry Grid.Column="1" x:Name="BudgetEntry" Placeholder="0.00" Keyboard="Numeric" FontFamily="InterBold" />
+                </Grid>
+            </Border>
+
+            <Label Text="Location" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBox}"><Entry x:Name="LocationEntry" Placeholder="Street / Purok / landmark" /></Border>
+
+            <Label Text="Barangay" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBox}"><Entry x:Name="BrgyEntry" Placeholder="e.g. San Isidro" /></Border>
+
+            <Label Text="Schedule" Style="{StaticResource FieldLabel}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Border Style="{StaticResource InputBox}"><DatePicker x:Name="DateBox" Format="MMM d, yyyy" /></Border>
+                <Border Grid.Column="1" Style="{StaticResource InputBox}"><TimePicker x:Name="TimeBox" Format="h:mm tt" /></Border>
+            </Grid>
+
+            <Label Text="Description" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBox}" HeightRequest="110">
+                <Editor x:Name="DescEditor" Placeholder="Details, tools needed, anything the worker should know" />
+            </Border>
+
+            <Label x:Name="ErrorLabel" Style="{StaticResource ErrorText}" IsVisible="False" Margin="0,12,0,0" />
+            <Button x:Name="SaveButton" Text="Post Gig" Clicked="OnSave" Margin="0,20,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</v:BasePage>

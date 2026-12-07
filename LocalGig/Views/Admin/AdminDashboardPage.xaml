@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Admin.AdminDashboardPage"
+            Shell.NavBarIsVisible="False">
+    <RefreshView x:Name="Refresher" Refreshing="OnRefresh">
+        <ScrollView>
+            <VerticalStackLayout>
+                <Grid Padding="20,26,20,20" ColumnDefinitions="*,Auto">
+                    <Grid.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#0B3D33" Offset="0" />
+                            <GradientStop Color="#0E7C66" Offset="1" />
+                        </LinearGradientBrush>
+                    </Grid.Background>
+                    <VerticalStackLayout>
+                        <Label Text="Dashboard" FontFamily="InterExtraBold" FontSize="22" TextColor="White" />
+                        <Label x:Name="SubLabel" TextColor="#CCFFFFFF" FontSize="12" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="6" HorizontalOptions="End">
+                        <c:StatusPill Text="Admin" HorizontalOptions="End" />
+                        <Label Text="Log out" TextColor="White" FontSize="12" FontFamily="InterBold" HorizontalOptions="End">
+                            <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnLogout" /></Label.GestureRecognizers>
+                        </Label>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- stat tiles -->
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10" Margin="16,16,16,0">
+                    <Border Style="{StaticResource Card}" Padding="14"><VerticalStackLayout>
+                        <Label Text="Total users" Style="{StaticResource Caption}" /><Label x:Name="UsersLabel" Style="{StaticResource BigNumber}" TextColor="{StaticResource AdminPurple}" /><Label x:Name="UsersSub" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout></Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14"><VerticalStackLayout>
+                        <Label Text="Open gigs" Style="{StaticResource Caption}" /><Label x:Name="GigsLabel" Style="{StaticResource BigNumber}" TextColor="#B45309" /><Label x:Name="GigsSub" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout></Border>
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14"><VerticalStackLayout>
+                        <Label Text="Completed transactions" Style="{StaticResource Caption}" /><Label x:Name="DoneLabel" Style="{StaticResource BigNumber}" TextColor="{StaticResource Success}" /><Label Text="all time" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout></Border>
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Padding="14"><VerticalStackLayout>
+                        <Label Text="Platform fees earned" Style="{StaticResource Caption}" /><Label x:Name="FeesLabel" Style="{StaticResource BigNumber}" FontSize="22" TextColor="{StaticResource Primary}" /><Label Text="from 5% service fees" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout></Border>
+                    <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource Banner}" BackgroundColor="{StaticResource DisputeBg}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label x:Name="DisputeLabel" FontFamily="InterBold" TextColor="{StaticResource DisputeText}" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Review ›" FontFamily="InterBold" TextColor="{StaticResource DisputeText}" VerticalOptions="Center" />
+                        </Grid>
+                        <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnDisputes" /></Border.GestureRecognizers>
+                    </Border>
+                </Grid>
+
+                <!-- weekly transactions bar chart -->
+                <Label Text="Transactions this week" Style="{StaticResource Section}" Margin="20,22,20,8" />
+                <Border Style="{StaticResource Card}" Margin="16,0">
+                    <Grid x:Name="WeekChart" ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="140,Auto" ColumnSpacing="8" />
+                </Border>
+
+                <Label Text="Quick links" Style="{StaticResource Section}" Margin="20,22,20,8" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="16,0,16,24">
+                    <Button Text="Manage users" Style="{StaticResource OutlineButton}" Clicked="OnUsers" />
+                    <Button Grid.Column="1" Text="Reports" Style="{StaticResource OutlineButton}" Clicked="OnReports" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</v:BasePage>

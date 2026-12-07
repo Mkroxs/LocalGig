@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Client.ApplicantsPage"
+            Title="Applicants">
+    <CollectionView x:Name="List" Margin="16,0">
+        <CollectionView.Header>
+            <Border Style="{StaticResource Card}" Margin="0,12,0,14" BackgroundColor="{StaticResource PrimaryLight}" Stroke="Transparent">
+                <VerticalStackLayout Spacing="4">
+                    <Label x:Name="GigTitle" Style="{StaticResource CardTitle}" />
+                    <Label x:Name="GigMeta" Style="{StaticResource Caption}" />
+                    <Label x:Name="GigCount" FontFamily="InterBold" TextColor="{StaticResource Primary}" />
+                </VerticalStackLayout>
+            </Border>
+        </CollectionView.Header>
+        <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="10" /></CollectionView.ItemsLayout>
+        <CollectionView.ItemTemplate>
+            <DataTemplate>
+                <Border Style="{StaticResource Card}" Padding="14">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="48,*,Auto" ColumnSpacing="12">
+                            <c:Avatar Initials="{Binding WorkerInitials}" Size="48" Fill="{StaticResource WorkerBlue}" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding WorkerName}" Style="{StaticResource CardTitle}" />
+                                <Label Text="{Binding WorkerLine}" Style="{StaticResource Caption}" TextColor="#B45309" />
+                                <Label Text="{Binding WorkerSkills}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" HorizontalOptions="End" Spacing="4">
+                                <Label Text="{Binding PriceText}" Style="{StaticResource Money}" HorizontalOptions="End" />
+                                <c:StatusPill Text="{Binding Status}" HorizontalOptions="End" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Label Text="{Binding App.Message}" FontSize="13" TextColor="{StaticResource TextSecondary}" IsVisible="{Binding App.Message, Converter={StaticResource HasValue}}" />
+                        <Label Text="{Binding AppliedText}" Style="{StaticResource Caption}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding IsPending}">
+                            <Button Text="Reject" Style="{StaticResource DangerOutlineButton}" HeightRequest="44" Clicked="OnReject" CommandParameter="{Binding .}" />
+                            <Button Grid.Column="1" Text="Accept" HeightRequest="44" Clicked="OnAccept" CommandParameter="{Binding .}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+        <CollectionView.EmptyView>
+            <Label Text="No applicants yet. Workers nearby will see your gig in Find Gigs." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" Margin="20,40" />
+        </CollectionView.EmptyView>
+        <CollectionView.Footer><BoxView HeightRequest="16" Color="Transparent" /></CollectionView.Footer>
+    </CollectionView>
+</v:BasePage>

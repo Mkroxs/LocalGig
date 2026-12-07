@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:auth="clr-namespace:LocalGig.Views.Auth"
+       xmlns:client="clr-namespace:LocalGig.Views.Client"
+       xmlns:worker="clr-namespace:LocalGig.Views.Worker"
+       xmlns:shared="clr-namespace:LocalGig.Views.Shared"
+       xmlns:admin="clr-namespace:LocalGig.Views.Admin"
+       x:Class="LocalGig.AppShell"
+       Shell.FlyoutBehavior="Disabled"
+       Shell.BackgroundColor="{StaticResource Primary}"
+       Shell.ForegroundColor="White"
+       Shell.TitleColor="White"
+       Shell.TabBarBackgroundColor="White"
+       Shell.TabBarForegroundColor="{StaticResource Primary}"
+       Shell.TabBarTitleColor="{StaticResource Primary}"
+       Shell.TabBarUnselectedColor="#8C9693">
+
+    <!-- sign in (no tabs) -->
+    <ShellItem Route="login" Shell.TabBarIsVisible="False">
+        <ShellContent ContentTemplate="{DataTemplate auth:LoginPage}" Shell.NavBarIsVisible="False" />
+    </ShellItem>
+
+    <!-- CLIENT -->
+    <TabBar Route="client">
+        <ShellContent Title="Home" Icon="ic_home.png" Route="home" ContentTemplate="{DataTemplate client:ClientHomePage}" />
+        <ShellContent Title="My Gigs" Icon="ic_list.png" Route="mygigs" ContentTemplate="{DataTemplate client:MyGigsPage}" />
+        <ShellContent Title="Post" Icon="ic_plus.png" Route="post" ContentTemplate="{DataTemplate client:PostGigPage}" />
+        <ShellContent Title="Wallet" Icon="ic_wallet.png" Route="wallet" ContentTemplate="{DataTemplate shared:WalletPage}" />
+        <ShellContent Title="Profile" Icon="ic_user.png" Route="profile" ContentTemplate="{DataTemplate shared:ProfilePage}" />
+    </TabBar>
+
+    <!-- WORKER -->
+    <TabBar Route="worker">
+        <ShellContent Title="Find Gigs" Icon="ic_search.png" Route="find" ContentTemplate="{DataTemplate worker:FindGigsPage}" />
+        <ShellContent Title="Applications" Icon="ic_receipt.png" Route="applications" ContentTemplate="{DataTemplate worker:MyApplicationsPage}" />
+        <ShellContent Title="My Jobs" Icon="ic_briefcase.png" Route="jobs" ContentTemplate="{DataTemplate worker:MyJobsPage}" />
+        <ShellContent Title="Earnings" Icon="ic_wallet.png" Route="earnings" ContentTemplate="{DataTemplate worker:EarningsPage}" />
+        <ShellContent Title="Profile" Icon="ic_user.png" Route="profile" ContentTemplate="{DataTemplate shared:ProfilePage}" />
+    </TabBar>
+
+    <!-- ADMIN -->
+    <TabBar Route="admin">
+        <ShellContent Title="Dashboard" Icon="ic_grid.png" Route="dashboard" ContentTemplate="{DataTemplate admin:AdminDashboardPage}" />
+        <ShellContent Title="Users" Icon="ic_users.png" Route="users" ContentTemplate="{DataTemplate admin:AdminUsersPage}" />
+        <ShellContent Title="Gigs" Icon="ic_briefcase.png" Route="gigs" ContentTemplate="{DataTemplate admin:AdminGigsPage}" />
+        <ShellContent Title="Transactions" Icon="ic_receipt.png" Route="transactions" ContentTemplate="{DataTemplate admin:AdminTransactionsPage}" />
+        <ShellContent Title="Reports" Icon="ic_chart.png" Route="reports" ContentTemplate="{DataTemplate admin:ReportsPage}" />
+    </TabBar>
+</Shell>

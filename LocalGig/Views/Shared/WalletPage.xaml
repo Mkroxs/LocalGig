@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            x:Class="LocalGig.Views.Shared.WalletPage"
+            Shell.NavBarIsVisible="False">
+    <RefreshView x:Name="Refresher" Refreshing="OnRefresh">
+        <ScrollView>
+            <VerticalStackLayout>
+                <Grid Style="{StaticResource Header}" Padding="20,26,20,24">
+                    <Grid.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#12917A" Offset="0" />
+                            <GradientStop Color="#0B5F4F" Offset="1" />
+                        </LinearGradientBrush>
+                    </Grid.Background>
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="My Wallet" FontFamily="InterExtraBold" FontSize="22" TextColor="White" />
+                        <Label Text="Available balance" TextColor="#D9FFFFFF" Margin="0,14,0,0" />
+                        <Label x:Name="BalanceLabel" FontFamily="InterExtraBold" FontSize="34" TextColor="White" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- cash in -->
+                <Border Style="{StaticResource Card}" Margin="16,16,16,0">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Cash In" Style="{StaticResource Section}" />
+                        <Label Text="Top up from GCash (simulated for this prototype)." Style="{StaticResource Caption}" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Button Text="₱500" Style="{StaticResource SmallOutlineButton}" Clicked="OnQuick" CommandParameter="500" />
+                            <Button Grid.Column="1" Text="₱1,000" Style="{StaticResource SmallOutlineButton}" Clicked="OnQuick" CommandParameter="1000" />
+                            <Button Grid.Column="2" Text="₱2,000" Style="{StaticResource SmallOutlineButton}" Clicked="OnQuick" CommandParameter="2000" />
+                        </Grid>
+                        <Border Style="{StaticResource InputBox}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Label Text="₱" FontFamily="InterBold" FontSize="16" VerticalOptions="Center" Margin="0,0,4,0" />
+                                <Entry Grid.Column="1" x:Name="AmountEntry" Placeholder="Other amount (₱100 – ₱50,000)" Keyboard="Numeric" FontFamily="InterBold" />
+                            </Grid>
+                        </Border>
+                        <Button Text="Cash In" Clicked="OnCashIn" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Grid ColumnDefinitions="*,Auto" Margin="20,22,20,8">
+                    <Label Text="Wallet activity" Style="{StaticResource Section}" />
+                    <Label Grid.Column="1" Text="Transaction history" Style="{StaticResource Link}">
+                        <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnHistory" /></Label.GestureRecognizers>
+                    </Label>
+                </Grid>
+                <Border Style="{StaticResource Card}" Margin="16,0,16,24" Padding="14,4">
+                    <VerticalStackLayout x:Name="LedgerList">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12" Padding="0,10">
+                                    <Border BackgroundColor="{Binding IsIn, Converter={StaticResource InOutBg}}" StrokeThickness="0" StrokeShape="Ellipse" WidthRequest="40" HeightRequest="40">
+                                        <Label Text="{Binding Entry.Type}" FontSize="8" FontFamily="InterBold" HorizontalOptions="Center" VerticalOptions="Center"
+                                               TextColor="{Binding IsIn, Converter={StaticResource InOutColor}}" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                        <Label Text="{Binding Description}" FontFamily="InterBold" FontSize="14" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding WhenText}" Style="{StaticResource Caption}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="{Binding AmountText}" FontFamily="InterBold" VerticalOptions="Center" TextColor="{Binding IsIn, Converter={StaticResource InOutColor}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                        <BindableLayout.EmptyView><Label Text="No wallet activity yet." Style="{StaticResource Caption}" Padding="0,12" /></BindableLayout.EmptyView>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</v:BasePage>
