@@ -1,6 +1,6 @@
 # LocalGig
 
-[![Watch the LocalGig video](video/preview.jpg)](video/LocalGig.mp4)
+https://github.com/user-attachments/assets/dc2c44c1-d7ef-45c5-ab54-fa3f3377331c
 
 ## Demo accounts
 
