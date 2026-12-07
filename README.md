@@ -1,5 +1,7 @@
 # LocalGig
 
+[![Watch the LocalGig video](video/preview.jpg)](video/LocalGig.mp4)
+
 ## Demo accounts
 
 | Role   | Email              | Password |

@@ -4,6 +4,7 @@
 !/README.md
 !/LocalGig/
 !/LocalGig.Tests/
+!/video/
 
 # Build output and editor files
 bin/
