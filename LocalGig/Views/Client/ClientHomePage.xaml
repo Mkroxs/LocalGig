@@ -8,7 +8,6 @@
     <RefreshView x:Name="Refresher" Refreshing="OnRefresh">
         <ScrollView>
             <VerticalStackLayout>
-                <!-- green header with greeting -->
                 <Grid HeightRequest="190" Padding="20,28,20,0" ColumnDefinitions="*,Auto" VerticalOptions="Start">
                     <Grid.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -30,7 +29,6 @@
                     </Grid>
                 </Grid>
 
-                <!-- wallet card overlapping the header -->
                 <Border Style="{StaticResource Card}" Margin="16,-50,16,0">
                     <Grid ColumnDefinitions="*,Auto">
                         <VerticalStackLayout Spacing="2">

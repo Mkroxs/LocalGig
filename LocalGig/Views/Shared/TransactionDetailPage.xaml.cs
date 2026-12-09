@@ -3,7 +3,6 @@ using Microsoft.Maui.Controls.Shapes;
 
 namespace LocalGig.Views.Shared;
 
-/// <summary>One transaction: reference, status steps, parties, money breakdown, timeline and the actions the user's role allows.</summary>
 public partial class TransactionDetailPage : BasePage, IQueryAttributable
 {
     int _id;

@@ -5,7 +5,6 @@ namespace LocalGig.Services;
 
 public record DashboardStats(int Users, int Clients, int Workers, int OpenGigs, int GigsToday, int Completed, decimal Fees, int Disputes, int[] Week);
 
-/// <summary>Admin: dashboard totals, users (block/unblock), gigs, categories and reports.</summary>
 public class AdminService(AppDatabase database, NotificationService notes)
 {
     public async Task<DashboardStats> GetStatsAsync()
@@ -24,7 +23,6 @@ public class AdminService(AppDatabase database, NotificationService notes)
             txs.Count(t => t.IsDisputed && t.Status != TxStatus.Completed && t.Status != TxStatus.Cancelled), week);
     }
 
-    // ---------- users ----------
     public async Task<List<UserItem>> GetUsersAsync(string? search, string? role)
     {
         var db = await database.GetAsync();
@@ -55,7 +53,6 @@ public class AdminService(AppDatabase database, NotificationService notes)
         return null;
     }
 
-    // ---------- gigs ----------
     public async Task<string?> RemoveGigAsync(int gigId)
     {
         var db = await database.GetAsync();
@@ -71,7 +68,6 @@ public class AdminService(AppDatabase database, NotificationService notes)
         return null;
     }
 
-    // ---------- categories ----------
     public async Task<List<CategoryItem>> GetCategoryItemsAsync()
     {
         var db = await database.GetAsync();
@@ -100,7 +96,6 @@ public class AdminService(AppDatabase database, NotificationService notes)
         return null;
     }
 
-    // ---------- reports ----------
     public async Task<(decimal revenue, int count, decimal volume, List<BarItem> weeks, List<BarItem> categories, List<TopWorkerItem> top)> GetReportAsync(DateTime from, DateTime to)
     {
         var db = await database.GetAsync();
@@ -110,7 +105,6 @@ public class AdminService(AppDatabase database, NotificationService notes)
         var done = (await db.Table<GigTransaction>().Where(t => t.Status == TxStatus.Completed).ToListAsync())
             .Where(t => t.CompletedAt.HasValue && t.CompletedAt.Value.Date >= from.Date && t.CompletedAt.Value.Date <= to.Date).ToList();
 
-        // revenue per week of the range
         var weeks = new List<BarItem>();
         for (var s = from.Date; s <= to.Date; s = s.AddDays(7))
         {
@@ -121,7 +115,6 @@ public class AdminService(AppDatabase database, NotificationService notes)
         var maxW = weeks.Count == 0 ? 1 : Math.Max(1, weeks.Max(w => w.Fraction));
         weeks.ForEach(w => w.Fraction /= maxW);
 
-        // transactions by category
         var palette = new[] { "#0E7C66", "#2563EB", "#F59E0B", "#7C3AED", "#DB2777", "#0891B2", "#94A3B8" };
         var byCat = done.GroupBy(t => gigs.TryGetValue(t.GigId, out var g) ? cats.GetValueOrDefault(g.CategoryId, "Other") : "Other")
             .Select(gr => (name: gr.Key, n: gr.Count())).OrderByDescending(x => x.n).ToList();
@@ -132,7 +125,6 @@ public class AdminService(AppDatabase database, NotificationService notes)
             BarColor = Color.FromArgb(palette[i % palette.Length]),
         }).ToList();
 
-        // top workers by earnings
         var top = done.GroupBy(t => t.WorkerId).Select(gr => (id: gr.Key, net: gr.Sum(t => t.WorkerNet), jobs: gr.Count()))
             .OrderByDescending(x => x.net).Take(5).Select((x, i) => new TopWorkerItem
             {

@@ -11,7 +11,6 @@ public class AuthService(AppDatabase database)
     private const string SessionKey = "session_user_id";
     public User? CurrentUser { get; private set; }
 
-    // ---------- password hashing: SHA-256 over (salt + password), never stored as plain text ----------
     public static string NewSalt() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(16));
     public static string Hash(string password, string salt)
     {
@@ -69,7 +68,6 @@ public class AuthService(AppDatabase database)
         return (user, null);
     }
 
-    /// <summary>Restores the last signed-in user (stay logged in after closing the app).</summary>
     public async Task<User?> RestoreSessionAsync()
     {
         var id = Preferences.Get(SessionKey, 0);

@@ -18,7 +18,7 @@ public partial class ReportsPage : BasePage
     async Task LoadAsync()
     {
         if (ToDate.Date < FromDate.Date) { await Ok("The end date must be after the start date."); return; }
-        var (revenue, count, volume, weeks, categories, top) = await Admin.GetReportAsync(FromDate.Date, ToDate.Date);
+        var (revenue, count, volume, weeks, categories, top) = await Admin.GetReportAsync(FromDate.Date ?? DateTime.Today, ToDate.Date ?? DateTime.Today);
         RevenueLabel.Text = Fmt.Peso(revenue);
         RevenueSub.Text = $"{count} completed transactions · {Fmt.Peso(volume)} total volume";
         BindableLayout.SetItemsSource(WeekBars, weeks);

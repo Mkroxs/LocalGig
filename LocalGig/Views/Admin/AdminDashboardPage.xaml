@@ -27,7 +27,6 @@
                     </VerticalStackLayout>
                 </Grid>
 
-                <!-- stat tiles -->
                 <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10" Margin="16,16,16,0">
                     <Border Style="{StaticResource Card}" Padding="14"><VerticalStackLayout>
                         <Label Text="Total users" Style="{StaticResource Caption}" /><Label x:Name="UsersLabel" Style="{StaticResource BigNumber}" TextColor="{StaticResource AdminPurple}" /><Label x:Name="UsersSub" Style="{StaticResource Caption}" />
@@ -50,7 +49,6 @@
                     </Border>
                 </Grid>
 
-                <!-- weekly transactions bar chart -->
                 <Label Text="Transactions this week" Style="{StaticResource Section}" Margin="20,22,20,8" />
                 <Border Style="{StaticResource Card}" Margin="16,0">
                     <Grid x:Name="WeekChart" ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="140,Auto" ColumnSpacing="8" />

@@ -1,7 +1,5 @@
 namespace LocalGig.Models;
 
-// Read-only rows shaped for the screens (joined data + display text).
-
 public static class Fmt
 {
     public static string Peso(decimal v) => "₱" + v.ToString("#,##0.00");
@@ -136,7 +134,7 @@ public class BarItem
 {
     public string Label { get; set; } = "";
     public string ValueText { get; set; } = "";
-    public double Fraction { get; set; }   // 0..1
+    public double Fraction { get; set; }
     public double BarWidth => Math.Max(4, Fraction * 220);
     public Color BarColor { get; set; } = Color.FromArgb("#0E7C66");
 }

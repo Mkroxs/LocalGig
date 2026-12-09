@@ -14,10 +14,4 @@ public partial class LoginPage : BasePage
     });
 
     async void OnRegister(object? sender, TappedEventArgs e) => await Shell.Current.GoToAsync("register");
-
-    void OnDemo(object? sender, EventArgs e)
-    {
-        var parts = ((string)((Button)sender!).CommandParameter).Split('|');
-        EmailEntry.Text = parts[0]; PasswordEntry.Text = parts[1];
-    }
 }

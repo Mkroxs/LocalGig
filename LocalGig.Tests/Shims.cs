@@ -1,4 +1,3 @@
-// Stand-ins for the MAUI APIs the data layer touches, so it can run as a desktop test.
 public class Color { public static Color FromArgb(string s) => new(); }
 public static class FileSystem { public static string AppDataDirectory => Path.Combine(AppContext.BaseDirectory, "data"); }
 public static class Preferences

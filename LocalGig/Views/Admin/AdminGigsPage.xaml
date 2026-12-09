@@ -8,7 +8,6 @@
     <Grid RowDefinitions="Auto,*">
         <c:ChipGroup x:Name="Mode" Items="Gigs|Categories" Padding="16,12" SelectionChanged="OnMode" />
 
-        <!-- all gigs (reported first) -->
         <CollectionView Grid.Row="1" x:Name="GigList" Margin="16,0">
             <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="8" /></CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
@@ -33,7 +32,6 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <!-- categories -->
         <CollectionView Grid.Row="1" x:Name="CatList" Margin="16,0" IsVisible="False">
             <CollectionView.Header>
                 <Button Text="+ Add Category" Clicked="OnAddCategory" Margin="0,0,0,10" HeightRequest="46" />

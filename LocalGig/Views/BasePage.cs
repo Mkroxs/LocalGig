@@ -3,7 +3,6 @@ using LocalGig.Services;
 
 namespace LocalGig.Views;
 
-/// <summary>Common helpers for every screen: the signed-in user, short messages, errors, busy guard.</summary>
 public class BasePage : ContentPage
 {
     protected User Me => ServiceHelper.Auth.CurrentUser ?? new User();
@@ -16,7 +15,6 @@ public class BasePage : ContentPage
 
     bool _busy;
 
-    /// <summary>Runs an action once at a time (prevents double taps).</summary>
     protected async Task Busy(Func<Task> work)
     {
         if (_busy) return;
@@ -26,7 +24,6 @@ public class BasePage : ContentPage
         finally { _busy = false; }
     }
 
-    /// <summary>Shows an error and returns false, or returns true when there is none.</summary>
     protected async Task<bool> Ok(string? error, string title = "Can't do that")
     {
         if (error is null) return true;

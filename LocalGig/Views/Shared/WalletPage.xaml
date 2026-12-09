@@ -21,7 +21,6 @@
                     </VerticalStackLayout>
                 </Grid>
 
-                <!-- cash in -->
                 <Border Style="{StaticResource Card}" Margin="16,16,16,0">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="Cash In" Style="{StaticResource Section}" />

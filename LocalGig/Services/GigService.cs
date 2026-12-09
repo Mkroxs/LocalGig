@@ -3,17 +3,14 @@ using LocalGig.Models;
 
 namespace LocalGig.Services;
 
-/// <summary>Categories, gigs (post / edit / delete / search), applications, worker profiles and reviews.</summary>
 public class GigService(AppDatabase database, NotificationService notes)
 {
-    // ---------- categories ----------
     public async Task<List<Category>> GetCategoriesAsync()
     {
         var db = await database.GetAsync();
         return await db.Table<Category>().OrderBy(c => c.Name).ToListAsync();
     }
 
-    // ---------- gigs ----------
     public static string? Validate(Gig g)
     {
         if (string.IsNullOrWhiteSpace(g.Title) || g.Title.Trim().Length < 5) return "Title must be at least 5 characters.";
@@ -92,7 +89,6 @@ public class GigService(AppDatabase database, NotificationService notes)
         return g is null ? null : (await ToItemsAsync([g], workerId)).First();
     }
 
-    /// <summary>Open gigs for workers: keyword, category, barangay and budget filters.</summary>
     public async Task<List<GigItem>> SearchOpenGigsAsync(int workerId, string? keyword, int? categoryId, string? barangay, decimal? minBudget, decimal? maxBudget)
     {
         var db = await database.GetAsync();
@@ -117,7 +113,6 @@ public class GigService(AppDatabase database, NotificationService notes)
         return await ToItemsAsync(list);
     }
 
-    // ---------- applications ----------
     public async Task<string?> ApplyAsync(int gigId, int workerId, decimal price, string message)
     {
         var db = await database.GetAsync();
@@ -186,7 +181,6 @@ public class GigService(AppDatabase database, NotificationService notes)
         return null;
     }
 
-    // ---------- worker profile ----------
     public async Task<WorkerProfile> GetProfileAsync(int workerId)
     {
         var db = await database.GetAsync();
@@ -202,7 +196,6 @@ public class GigService(AppDatabase database, NotificationService notes)
         return null;
     }
 
-    // ---------- reviews ----------
     public async Task<double> GetRatingAsync(int userId)
     {
         var db = await database.GetAsync();

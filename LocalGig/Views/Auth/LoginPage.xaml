@@ -6,7 +6,6 @@
             BackgroundColor="White">
     <ScrollView>
         <VerticalStackLayout>
-            <!-- header -->
             <Grid HeightRequest="280">
                 <Grid.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -38,19 +37,6 @@
                         <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnRegister" /></Label.GestureRecognizers>
                     </Label>
                 </HorizontalStackLayout>
-
-                <!-- demo accounts (for evaluation) -->
-                <Border Style="{StaticResource Card}" Margin="0,28,0,0" BackgroundColor="{StaticResource PageBg}">
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="Demo accounts" Style="{StaticResource CardTitle}" />
-                        <Label Text="Tap one to fill in the sign-in form." Style="{StaticResource Caption}" />
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                            <Button Text="Client" Style="{StaticResource SmallOutlineButton}" Clicked="OnDemo" CommandParameter="maria@localgig.com|maria123" />
-                            <Button Grid.Column="1" Text="Worker" Style="{StaticResource SmallOutlineButton}" Clicked="OnDemo" CommandParameter="juan@localgig.com|juan123" />
-                            <Button Grid.Column="2" Text="Admin" Style="{StaticResource SmallOutlineButton}" Clicked="OnDemo" CommandParameter="admin@localgig.com|admin123" />
-                        </Grid>
-                    </VerticalStackLayout>
-                </Border>
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>

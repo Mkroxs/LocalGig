@@ -3,7 +3,6 @@ using Microsoft.Maui.Controls.Shapes;
 
 namespace LocalGig.Controls;
 
-/// <summary>Status pill with the design-system colors (Open, Pending, Ongoing, For Confirmation, Completed, …).</summary>
 public class StatusPill : Border
 {
     static readonly Dictionary<string, (string fg, string bg)> Map = new()
@@ -34,7 +33,6 @@ public class StatusPill : Border
     }
 }
 
-/// <summary>Circle with initials.</summary>
 public class Avatar : Border
 {
     public static readonly BindableProperty InitialsProperty = BindableProperty.Create(nameof(Initials), typeof(string), typeof(Avatar), "", propertyChanged: (b, _, n) => ((Avatar)b)._label.Text = (string)n);
@@ -53,7 +51,6 @@ public class Avatar : Border
     void Resize(double s) { WidthRequest = s; HeightRequest = s; StrokeShape = new Ellipse(); _label.FontSize = s * 0.38; }
 }
 
-/// <summary>A horizontally scrolling row of filter chips; one is selected.</summary>
 public class ChipGroup : ScrollView
 {
     readonly HorizontalStackLayout _row = new() { Spacing = 8 };
@@ -62,7 +59,6 @@ public class ChipGroup : ScrollView
     public string Selected { get; private set; } = "";
 
     public static readonly BindableProperty ItemsProperty = BindableProperty.Create(nameof(Items), typeof(string), typeof(ChipGroup), "", propertyChanged: (b, _, n) => ((ChipGroup)b).Build(((string)n).Split('|', StringSplitOptions.RemoveEmptyEntries)));
-    /// <summary>Chip labels separated by '|', e.g. "All|Open|Completed".</summary>
     public string Items { get => (string)GetValue(ItemsProperty); set => SetValue(ItemsProperty, value); }
 
     public ChipGroup() { Orientation = ScrollOrientation.Horizontal; HorizontalScrollBarVisibility = ScrollBarVisibility.Never; Content = _row; }
@@ -98,7 +94,6 @@ public class ChipGroup : ScrollView
     }
 }
 
-// ---------- converters ----------
 public class InvertBoolConverter : IValueConverter
 {
     public object Convert(object? v, Type t, object? p, CultureInfo c) => v is bool b ? !b : true;
@@ -109,7 +104,6 @@ public class NotEmptyConverter : IValueConverter
     public object Convert(object? v, Type t, object? p, CultureInfo c) => v switch { string s => !string.IsNullOrWhiteSpace(s), int i => i > 0, null => false, _ => true };
     public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
 }
-/// <summary>true → Success green, false → Danger red (money in / out).</summary>
 public class InOutColorConverter : IValueConverter
 {
     public object Convert(object? v, Type t, object? p, CultureInfo c) => Color.FromArgb(v is true ? "#15803D" : "#B91C1C");

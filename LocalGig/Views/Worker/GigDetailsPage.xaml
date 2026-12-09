@@ -42,7 +42,6 @@
                 </Grid>
             </Border>
 
-            <!-- already applied -->
             <Border x:Name="AppliedBanner" Style="{StaticResource Banner}" BackgroundColor="{StaticResource SuccessLight}" IsVisible="False">
                 <VerticalStackLayout>
                     <Label Text="✓ Application sent" FontFamily="InterBold" TextColor="{StaticResource Success}" />
@@ -50,7 +49,6 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- apply form -->
             <Border x:Name="ApplyCard" Style="{StaticResource Card}">
                 <VerticalStackLayout>
                     <Label Text="Apply for this gig" Style="{StaticResource Section}" />

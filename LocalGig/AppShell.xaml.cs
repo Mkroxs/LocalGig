@@ -8,7 +8,6 @@ public partial class AppShell : Shell
     public AppShell()
     {
         InitializeComponent();
-        // pages opened on top of the tabs
         Routing.RegisterRoute("register", typeof(Views.Auth.RegisterPage));
         Routing.RegisterRoute("editgig", typeof(Views.Client.PostGigPage));
         Routing.RegisterRoute("applicants", typeof(Views.Client.ApplicantsPage));
@@ -28,7 +27,6 @@ public partial class AppShell : Shell
         if (user is not null) await GoHomeAsync(user);
     }
 
-    /// <summary>Opens the tab bar for the user's role.</summary>
     public static Task GoHomeAsync(User user) => Current.GoToAsync(user.Role switch
     {
         Roles.Admin => "//admin/dashboard",

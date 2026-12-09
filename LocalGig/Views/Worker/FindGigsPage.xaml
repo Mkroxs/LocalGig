@@ -6,7 +6,6 @@
             x:Class="LocalGig.Views.Worker.FindGigsPage"
             Shell.NavBarIsVisible="False">
     <Grid RowDefinitions="Auto,Auto,Auto,*">
-        <!-- header + search -->
         <Grid Style="{StaticResource Header}" BackgroundColor="{StaticResource WorkerBlue}" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" Padding="20,24,20,18">
             <VerticalStackLayout>
                 <Label x:Name="HelloLabel" Style="{StaticResource OnHeader}" FontFamily="InterExtraBold" FontSize="22" />
@@ -29,7 +28,6 @@
 
         <c:ChipGroup Grid.Row="1" x:Name="CategoryChips" Padding="16,12,16,4" SelectionChanged="OnCategory" />
 
-        <!-- more filters -->
         <VerticalStackLayout Grid.Row="2" Padding="16,4,16,8">
             <Label x:Name="FilterToggle" Text="▸ More filters (barangay, budget)" Style="{StaticResource Link}" FontSize="13">
                 <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnToggleFilters" /></Label.GestureRecognizers>

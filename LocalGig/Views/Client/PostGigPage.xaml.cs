@@ -2,7 +2,6 @@ using LocalGig.Models;
 
 namespace LocalGig.Views.Client;
 
-/// <summary>Post a new gig (Post tab) or edit an Open one (route "editgig?gigId=").</summary>
 public partial class PostGigPage : BasePage, IQueryAttributable
 {
     List<Category> _cats = [];
@@ -53,7 +52,7 @@ public partial class PostGigPage : BasePage, IQueryAttributable
         _gig.Budget = ParseMoney(BudgetEntry.Text) ?? 0;
         _gig.Location = (LocationEntry.Text ?? "").Trim();
         _gig.Barangay = (BrgyEntry.Text ?? "").Trim();
-        _gig.ScheduleDate = DateBox.Date + TimeBox.Time;
+        _gig.ScheduleDate = (DateBox.Date ?? DateTime.Today) + (TimeBox.Time ?? TimeSpan.Zero);
         _gig.Description = (DescEditor.Text ?? "").Trim();
 
         var error = await Gigs.SaveGigAsync(_gig);

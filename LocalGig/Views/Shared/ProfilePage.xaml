@@ -14,7 +14,6 @@
                 <c:StatusPill x:Name="RolePill" HorizontalOptions="Center" />
             </VerticalStackLayout>
 
-            <!-- menu -->
             <Border Style="{StaticResource Card}" Padding="4">
                 <VerticalStackLayout>
                     <Button x:Name="WorkerProfileButton" Text="Worker profile (skills, rate, bio)  ›" Style="{StaticResource LinkButton}" Clicked="OnWorkerProfile" />
@@ -23,7 +22,6 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- edit profile -->
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout>
                     <Label Text="Edit profile" Style="{StaticResource Section}" />
@@ -37,7 +35,6 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- change password -->
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout>
                     <Label Text="Change password" Style="{StaticResource Section}" />
