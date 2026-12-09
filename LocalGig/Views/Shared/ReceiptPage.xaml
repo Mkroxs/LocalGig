@@ -25,7 +25,6 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- rating -->
             <Border x:Name="RateCard" Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="10">
                     <Label x:Name="RateTitle" Style="{StaticResource Section}" />

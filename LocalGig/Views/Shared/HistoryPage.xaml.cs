@@ -2,7 +2,6 @@ using LocalGig.Models;
 
 namespace LocalGig.Views.Shared;
 
-/// <summary>The signed-in user's transactions, filtered by status and (optionally) a date range.</summary>
 public partial class HistoryPage : BasePage
 {
     bool _ready;

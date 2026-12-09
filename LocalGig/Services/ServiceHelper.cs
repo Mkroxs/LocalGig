@@ -1,6 +1,5 @@
 namespace LocalGig.Services;
 
-/// <summary>Gives pages access to the registered services.</summary>
 public static class ServiceHelper
 {
     public static IServiceProvider Services { get; set; } = default!;

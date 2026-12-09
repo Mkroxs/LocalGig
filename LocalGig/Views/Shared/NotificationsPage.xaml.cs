@@ -17,6 +17,6 @@ public partial class NotificationsPage : BasePage
     {
         base.OnAppearing();
         List.ItemsSource = (await Notes.GetAsync(Me.UserId)).Select(n => new Row(n)).ToList();
-        await Notes.MarkAllReadAsync(Me.UserId);   // shown once as unread, then marked read
+        await Notes.MarkAllReadAsync(Me.UserId);
     }
 }

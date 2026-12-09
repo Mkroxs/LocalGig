@@ -2,7 +2,6 @@ using LocalGig.Models;
 
 namespace LocalGig.Views.Worker;
 
-/// <summary>A worker's job card with the next step it allows.</summary>
 public class JobRow(TxItem item)
 {
     public TxItem Item { get; } = item;

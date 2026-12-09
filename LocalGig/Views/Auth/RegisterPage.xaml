@@ -9,7 +9,6 @@
             <Label Text="Create account" Style="{StaticResource PageTitle}" FontSize="24" />
             <Label Text="Join Local Gig in less than a minute." TextColor="{StaticResource TextSecondary}" Margin="0,4,0,16" />
 
-            <!-- role selector -->
             <Border BackgroundColor="{StaticResource Muted}" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="3">
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
                     <Button x:Name="ClientRole" Text="Client" HeightRequest="40" Clicked="OnRole" CommandParameter="Client" />
@@ -28,7 +27,6 @@
             <Border Style="{StaticResource InputBox}"><Entry x:Name="BrgyEntry" Placeholder="e.g. San Isidro" /></Border>
             <Label Text="Password" Style="{StaticResource FieldLabel}" />
             <Border Style="{StaticResource InputBox}"><Entry x:Name="PasswordEntry" Placeholder="At least 6 characters" IsPassword="True" /></Border>
-            <Label Text="Stored as a salted SHA-256 hash, never as plain text." Style="{StaticResource Caption}" TextColor="{StaticResource Success}" Margin="2,8,0,0" />
 
             <Label x:Name="ErrorLabel" Style="{StaticResource ErrorText}" IsVisible="False" Margin="0,14,0,0" />
             <Button Text="Create Account" Clicked="OnCreate" Margin="0,20,0,0" />

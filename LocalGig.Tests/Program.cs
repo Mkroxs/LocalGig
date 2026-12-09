@@ -9,7 +9,6 @@ var notes = new NotificationService(db); var auth = new AuthService(db); var gig
 var tx = new TransactionService(db); var wallet = new WalletService(db); var admin = new AdminService(db, notes);
 var c = await db.GetAsync();
 
-// --- seed + login
 Check(await c.Table<User>().CountAsync() >= 8, "seed: users created");
 Check(await c.Table<GigTransaction>().CountAsync() >= 9, "seed: transactions created");
 var (maria, e1) = await auth.LoginAsync("maria@localgig.com", "maria123"); Check(maria is not null, "login maria " + e1);
@@ -21,7 +20,6 @@ var (nu, e4) = await auth.RegisterAsync("Nora Reyes", "nora@test.com", "09171234
 Check(await wallet.GetBalanceAsync(nu!.UserId) == 0, "new user has wallet at 0");
 var seededStats = await admin.GetStatsAsync(); Check(seededStats.Users > 0, $"dashboard stats: users={seededStats.Users} open={seededStats.OpenGigs} done={seededStats.Completed} fees={seededStats.Fees} disputes={seededStats.Disputes}");
 
-// --- full wallet flow
 var cats = await gigs.GetCategoriesAsync();
 var gig = new Gig { ClientId = maria!.UserId, CategoryId = cats[0].CategoryId, Title = "Fix leaking faucet", Budget = 800, Location = "Purok 3", Barangay = "San Isidro", ScheduleDate = DateTime.Now.AddDays(1) };
 Check(await gigs.SaveGigAsync(gig) is null, "post gig");
@@ -48,7 +46,6 @@ Check((await tx.GetLogsAsync(txId)).Count == 4, "4 timeline entries");
 Check(await gigs.AddReviewAsync(txId, maria.UserId, 5, "Great") is null, "review added");
 Check(await gigs.AddReviewAsync(txId, maria.UserId, 4, "again") is not null, "second review rejected");
 
-// --- insufficient balance rolls back
 var g2 = new Gig { ClientId = maria.UserId, CategoryId = cats[0].CategoryId, Title = "Big renovation job", Budget = 900000, Location = "Purok 1", Barangay = "San Isidro", ScheduleDate = DateTime.Now.AddDays(2) };
 await gigs.SaveGigAsync(g2); await gigs.ApplyAsync(g2.GigId, juan.UserId, 900000, "");
 var (_, tx2) = await tx.AcceptApplicationAsync((await gigs.GetApplicantsAsync(g2.GigId))[0].ApplicationId, maria.UserId);
@@ -61,14 +58,12 @@ Check(await wallet.GetBalanceAsync(maria.UserId) == m0 && await wallet.GetBalanc
 Check(await c.Table<WalletEntry>().CountAsync() == entries0, "rollback: no ledger rows written");
 Check((await tx.GetAsync(tx2))!.Status == TxStatus.ForConfirmation, "rollback: still For Confirmation");
 
-// --- cash flow on the same job
 Check(await tx.ConfirmCashReceivedAsync(tx2, juan.UserId) is not null, "worker can't confirm cash before client");
 Check(await tx.ConfirmAndPayAsync(tx2, maria.UserId, PayMethod.Cash) is null, "client confirms cash");
 Check(await tx.ConfirmCashReceivedAsync(tx2, juan.UserId) is null, "worker confirms cash");
 Check(await wallet.GetBalanceAsync(juan.UserId) == j0 - 45000 && await wallet.GetBalanceAsync(adm.UserId) == a0 + 45000, "cash: fee moved worker → platform");
 Check(await wallet.GetBalanceAsync(maria.UserId) == m0, "cash: client wallet untouched");
 
-// --- pay in advance then cancel → refund
 var g3 = new Gig { ClientId = maria.UserId, CategoryId = cats[1].CategoryId, Title = "Math tutor 2 hours", Budget = 500, Location = "Home", Barangay = "San Isidro", ScheduleDate = DateTime.Now.AddDays(3) };
 await gigs.SaveGigAsync(g3); await gigs.ApplyAsync(g3.GigId, nu.UserId, 500, "");
 var (_, tx3) = await tx.AcceptApplicationAsync((await gigs.GetApplicantsAsync(g3.GigId))[0].ApplicationId, maria.UserId);
@@ -80,7 +75,6 @@ Check(await tx.CancelAsync(tx3, maria.UserId, "Schedule changed") is null, "canc
 Check(await wallet.GetBalanceAsync(maria.UserId) == m0 && (await tx.GetAsync(tx3))!.Tx.RefundedAmount == 500, "refund back to client");
 Check(await wallet.CashInAsync(maria.UserId, 50) is not null, "cash in below minimum rejected");
 
-// --- reads used by screens
 Check((await tx.GetAllAsync("Disputed")).Count >= 1, "admin: disputed filter");
 Check((await tx.GetForUserAsync(maria.UserId, null, DateTime.Today, DateTime.Today)).Count >= 3, "history date filter");
 var rep = await admin.GetReportAsync(DateTime.Today.AddDays(-27), DateTime.Today); Check(rep.count > 0 && rep.top.Count > 0, $"report: {rep.count} done, revenue {rep.revenue}, {rep.categories.Count} categories");

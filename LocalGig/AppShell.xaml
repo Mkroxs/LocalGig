@@ -16,12 +16,10 @@
        Shell.TabBarTitleColor="{StaticResource Primary}"
        Shell.TabBarUnselectedColor="#8C9693">
 
-    <!-- sign in (no tabs) -->
     <ShellItem Route="login" Shell.TabBarIsVisible="False">
         <ShellContent ContentTemplate="{DataTemplate auth:LoginPage}" Shell.NavBarIsVisible="False" />
     </ShellItem>
 
-    <!-- CLIENT -->
     <TabBar Route="client">
         <ShellContent Title="Home" Icon="ic_home.png" Route="home" ContentTemplate="{DataTemplate client:ClientHomePage}" />
         <ShellContent Title="My Gigs" Icon="ic_list.png" Route="mygigs" ContentTemplate="{DataTemplate client:MyGigsPage}" />
@@ -30,7 +28,6 @@
         <ShellContent Title="Profile" Icon="ic_user.png" Route="profile" ContentTemplate="{DataTemplate shared:ProfilePage}" />
     </TabBar>
 
-    <!-- WORKER -->
     <TabBar Route="worker">
         <ShellContent Title="Find Gigs" Icon="ic_search.png" Route="find" ContentTemplate="{DataTemplate worker:FindGigsPage}" />
         <ShellContent Title="Applications" Icon="ic_receipt.png" Route="applications" ContentTemplate="{DataTemplate worker:MyApplicationsPage}" />
@@ -39,7 +36,6 @@
         <ShellContent Title="Profile" Icon="ic_user.png" Route="profile" ContentTemplate="{DataTemplate shared:ProfilePage}" />
     </TabBar>
 
-    <!-- ADMIN -->
     <TabBar Route="admin">
         <ShellContent Title="Dashboard" Icon="ic_grid.png" Route="dashboard" ContentTemplate="{DataTemplate admin:AdminDashboardPage}" />
         <ShellContent Title="Users" Icon="ic_users.png" Route="users" ContentTemplate="{DataTemplate admin:AdminUsersPage}" />

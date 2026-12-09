@@ -4,16 +4,10 @@ using SQLite;
 
 namespace LocalGig.Services;
 
-/// <summary>
-/// The transaction module. A transaction is created when a client accepts a worker and moves
-/// Pending → Ongoing → For Confirmation → Completed (or Cancelled). Every step that touches more than
-/// one table runs inside ONE database transaction: if any step throws, SQLite rolls everything back.
-/// </summary>
 public class TransactionService(AppDatabase database)
 {
     public const decimal FeeRate = 0.05m;
 
-    /// <summary>A rule broken inside a database transaction: the transaction is rolled back and the message is shown.</summary>
     public class RuleException(string message) : Exception(message);
 
     private async Task<string?> RunAsync(Action<SQLiteConnection> work)
@@ -25,7 +19,6 @@ public class TransactionService(AppDatabase database)
 
     public static decimal FeeFor(decimal amount) => Math.Round(amount * FeeRate, 2);
 
-    // ---------- helpers used inside transactions (sync connection) ----------
     private static GigTransaction Load(SQLiteConnection c, int txId) => c.Find<GigTransaction>(txId) ?? throw new RuleException("Transaction not found.");
     private static void Log(SQLiteConnection c, GigTransaction tx, string note) => c.Insert(new TransactionLog { TransactionId = tx.TransactionId, Status = tx.Status, Note = note });
     private static void Notify(SQLiteConnection c, int userId, string title, string body) => c.Insert(new Notification { UserId = userId, Title = title, Body = body });
@@ -50,7 +43,6 @@ public class TransactionService(AppDatabase database)
         return prefix + n.ToString("0000");
     }
 
-    // ---------- 1) client accepts an applicant → transaction created (Pending) ----------
     public async Task<(string? error, int txId)> AcceptApplicationAsync(int applicationId, int clientId)
     {
         int txId = 0;
@@ -64,7 +56,7 @@ public class TransactionService(AppDatabase database)
             app.Status = AppStatus.Accepted; c.Update(app);
             foreach (var other in c.Table<GigApplication>().Where(a => a.GigId == gig.GigId && a.ApplicationId != applicationId && a.Status == AppStatus.Pending).ToList())
             {
-                other.Status = AppStatus.Rejected; c.Update(other);                // others auto-rejected
+                other.Status = AppStatus.Rejected; c.Update(other);
                 Notify(c, other.WorkerId, "Application not selected", $"Another worker was hired for \"{gig.Title}\".");
             }
             gig.Status = GigStatus.Hired; c.Update(gig);
@@ -82,7 +74,6 @@ public class TransactionService(AppDatabase database)
         return (error, txId);
     }
 
-    // ---------- 2) worker starts the job (Ongoing) ----------
     public Task<string?> StartJobAsync(int txId, int workerId) => RunAsync(c =>
     {
         var tx = Load(c, txId);
@@ -94,7 +85,6 @@ public class TransactionService(AppDatabase database)
         Notify(c, tx.ClientId, "Job started", $"{Name(c, workerId)} started \"{GigTitle(c, tx.GigId)}\".");
     });
 
-    // ---------- 3) worker marks it done (For Confirmation) ----------
     public Task<string?> MarkDoneAsync(int txId, int workerId) => RunAsync(c =>
     {
         var tx = Load(c, txId);
@@ -105,7 +95,6 @@ public class TransactionService(AppDatabase database)
         Notify(c, tx.ClientId, "Please confirm the work", $"{Name(c, workerId)} marked \"{GigTitle(c, tx.GigId)}\" as done. Confirm and pay.");
     });
 
-    // ---------- optional: client pays in advance from the wallet (money is held) ----------
     public Task<string?> PayInAdvanceAsync(int txId, int clientId) => RunAsync(c =>
     {
         var tx = Load(c, txId);
@@ -117,12 +106,6 @@ public class TransactionService(AppDatabase database)
         Log(c, tx, $"Paid {Fmt.Peso(tx.Amount)} in advance via Wallet (held until done)");
     });
 
-    // ---------- 4) client confirms the work and pays ----------
-    /// <summary>
-    /// Wallet: charge the client (unless paid in advance), credit the worker 95%, record the 5% platform fee,
-    /// set the status to Completed — all in ONE database transaction. Cash: the client confirms paying in
-    /// person; the job completes when the worker confirms receiving it.
-    /// </summary>
     public Task<string?> ConfirmAndPayAsync(int txId, int clientId, string method) => RunAsync(c =>
     {
         var tx = Load(c, txId);
@@ -137,20 +120,18 @@ public class TransactionService(AppDatabase database)
             return;
         }
 
-        if (!tx.IsPaid) MoveMoney(c, clientId, -tx.Amount, "Payment", $"Payment · {tx.ReferenceNo}", tx.TransactionId);       // debit client
-        MoveMoney(c, tx.WorkerId, tx.WorkerNet, "Earning", $"Earning · {GigTitle(c, tx.GigId)}", tx.TransactionId);             // credit worker
-        MoveMoney(c, PlatformId(c), tx.ServiceFee, "Fee", $"Service fee 5% · {tx.ReferenceNo}", tx.TransactionId);             // platform fee
+        if (!tx.IsPaid) MoveMoney(c, clientId, -tx.Amount, "Payment", $"Payment · {tx.ReferenceNo}", tx.TransactionId);
+        MoveMoney(c, tx.WorkerId, tx.WorkerNet, "Earning", $"Earning · {GigTitle(c, tx.GigId)}", tx.TransactionId);
+        MoveMoney(c, PlatformId(c), tx.ServiceFee, "Fee", $"Service fee 5% · {tx.ReferenceNo}", tx.TransactionId);
         tx.IsPaid = true; tx.PaymentMethod = PayMethod.Wallet;
         Complete(c, tx, $"Paid {Fmt.Peso(tx.Amount)} via Wallet");
     });
 
-    // ---------- 4b) cash: the worker confirms receiving the money ----------
     public Task<string?> ConfirmCashReceivedAsync(int txId, int workerId) => RunAsync(c =>
     {
         var tx = Load(c, txId);
         if (tx.WorkerId != workerId) throw new RuleException("This is not your job.");
         if (tx.Status != TxStatus.ForConfirmation || !tx.CashConfirmedByClient) throw new RuleException("The client hasn't confirmed a cash payment yet.");
-        // the worker holds the cash, so the 5% fee is taken from the worker's wallet
         MoveMoney(c, workerId, -tx.ServiceFee, "Fee", $"Service fee 5% (cash job) · {tx.ReferenceNo}", tx.TransactionId, allowNegative: true);
         MoveMoney(c, PlatformId(c), tx.ServiceFee, "Fee", $"Service fee 5% · {tx.ReferenceNo}", tx.TransactionId);
         tx.IsPaid = true;
@@ -166,7 +147,6 @@ public class TransactionService(AppDatabase database)
         Notify(c, tx.ClientId, "Job completed", $"Receipt {tx.ReferenceNo} · {Fmt.Peso(tx.Amount)}. Don't forget to rate {Name(c, tx.WorkerId)}.");
     }
 
-    // ---------- cancel (client or worker) / force refund (admin): refund if already paid ----------
     public Task<string?> CancelAsync(int txId, int byUserId, string reason, bool asAdmin = false) => RunAsync(c =>
     {
         var tx = Load(c, txId);
@@ -199,7 +179,6 @@ public class TransactionService(AppDatabase database)
         Notify(c, PlatformId(c), "New dispute", $"{tx.ReferenceNo}: {tx.DisputeNote}");
     });
 
-    // ---------- reading ----------
     public async Task<TxItem?> GetAsync(int txId) => (await ToItemsAsync([await (await database.GetAsync()).FindAsync<GigTransaction>(txId)])).FirstOrDefault();
 
     public async Task<List<TxItem>> GetForUserAsync(int userId, string? status = null, DateTime? from = null, DateTime? to = null)

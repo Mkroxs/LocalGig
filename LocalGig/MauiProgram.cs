@@ -18,7 +18,6 @@ public static class MauiProgram
                 fonts.AddFont("Inter-ExtraBold.ttf", "InterExtraBold");
             });
 
-        // one database + the services every page uses
         builder.Services.AddSingleton<AppDatabase>();
         builder.Services.AddSingleton<AuthService>();
         builder.Services.AddSingleton<GigService>();
@@ -28,7 +27,6 @@ public static class MauiProgram
         builder.Services.AddSingleton<AdminService>();
 
 #if ANDROID
-        // inputs sit inside our own rounded boxes: remove Android's underline
         var clear = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
         Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (h, _) => h.PlatformView.BackgroundTintList = clear);
         Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("NoUnderline", (h, _) => h.PlatformView.BackgroundTintList = clear);

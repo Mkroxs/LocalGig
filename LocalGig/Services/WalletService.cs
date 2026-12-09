@@ -13,7 +13,6 @@ public class WalletService(AppDatabase database)
         return (await db.FindAsync<Wallet>(userId))?.Balance ?? 0;
     }
 
-    /// <summary>Simulated GCash top-up: the balance and the ledger entry are saved together.</summary>
     public async Task<string?> CashInAsync(int userId, decimal amount, string source = "GCash (simulated)")
     {
         if (amount < MinCashIn) return $"Minimum cash in is {Fmt.Peso(MinCashIn)}.";

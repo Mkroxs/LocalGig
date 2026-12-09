@@ -4,10 +4,6 @@ using SQLite;
 
 namespace LocalGig.Data;
 
-/// <summary>
-/// Demo data for a fresh install (see README for the demo accounts). Dates are relative to today so the
-/// dashboard, history and reports always look current.
-/// </summary>
 public static class Seed
 {
     public static Task RunAsync(SQLiteAsyncConnection db) => db.RunInTransactionAsync(c =>
@@ -78,7 +74,6 @@ public static class Seed
             return t;
         }
 
-        // completed jobs (money moved through wallets like the real flow)
         void Done(User client, User worker, string title, string cat, decimal amt, double daysAgo, int stars, string review)
         {
             var g = G(client, title, cat, amt, "Brgy. " + client.Barangay, client.Barangay, -daysAgo + 1, GigStatus.Completed, "", 0, daysAgo + 1);
@@ -102,7 +97,6 @@ public static class Seed
         Done(maria, pedro, "Deliver documents to city hall", "Delivery", 250, 2, 5, "Quick and careful.");
         Done(ben, ana, "Math tutor (4 sessions)", "Tutoring", 1600, 1, 4, "My son finally gets fractions.");
 
-        // in-progress jobs
         var tutor = G(maria, "Tutor for Grade 5 Math", "Tutoring", 1200, "Brgy. San Isidro, Purok 1", "San Isidro", 2, GigStatus.Ongoing, "Twice a week, 1 hour each.");
         T(tutor, ana, 1200, TxStatus.Ongoing, 1);
         var grocery = G(maria, "Grocery delivery", "Delivery", 450, "Brgy. San Isidro, Purok 3", "San Isidro", 1, GigStatus.Hired, "Pick up groceries from the public market.");
@@ -113,7 +107,6 @@ public static class Seed
         Money(ben, -900, "Payment", $"Payment (held) · {ct.ReferenceNo}", ct.CreatedAt.AddMinutes(5), ct.TransactionId);
         c.Insert(new TransactionLog { TransactionId = ct.TransactionId, Status = TxStatus.Ongoing, Note = "Dispute opened: Worker did not show up on the schedule.", At = now.AddHours(-3) });
 
-        // open gigs to browse
         var study = G(maria, "Assemble study table", "Design", 500, "Brgy. San Isidro, Purok 3", "San Isidro", 7, GigStatus.Open, "IKEA-style table, all parts included.", 0, 0.5);
         G(liza, "Replace bathroom faucet", "Plumbing", 650, "Brgy. San Isidro, Purok 2", "San Isidro", 4, GigStatus.Open, "New faucet already bought.");
         G(ben, "Faucet and sink check-up", "Plumbing", 500, "Brgy. Malinis, Block 2", "Malinis", 6, GigStatus.Open, "Check for leaks under the sink.");
@@ -122,7 +115,6 @@ public static class Seed
         G(ben, "Sell cheap gadgets, DM me", "Delivery", 50, "Online", "Bagong Silang", 9, GigStatus.Open, "Not a real job.", reports: 4, created: 0);
         c.Insert(new GigApplication { GigId = study.GigId, WorkerId = pedro.UserId, ProposedPrice = 550, Message = "I can do it this weekend." });
 
-        // reports on a worker (for Manage Users)
         foreach (var r in new[] { "Asked for payment outside the app", "Did not show up, kept the deposit", "Rude messages to client" })
             c.Insert(new UserReport { ReportedUserId = mark.UserId, ReporterId = ben.UserId, Reason = r, At = Ago(2) });
 

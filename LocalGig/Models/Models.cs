@@ -61,8 +61,8 @@ public class User
 [Table("WorkerProfiles")]
 public class WorkerProfile
 {
-    [PrimaryKey] public int WorkerId { get; set; }          // = Users.UserId
-    public string Skills { get; set; } = "";               // comma separated
+    [PrimaryKey] public int WorkerId { get; set; }
+    public string Skills { get; set; } = "";
     public decimal HourlyRate { get; set; }
     public string Bio { get; set; } = "";
 }
@@ -112,9 +112,9 @@ public class GigTransaction
     [Indexed] public int ClientId { get; set; }
     [Indexed] public int WorkerId { get; set; }
     public decimal Amount { get; set; }
-    public decimal ServiceFee { get; set; }          // 5% of Amount
-    public string PaymentMethod { get; set; } = ""; // "", Wallet, Cash
-    public bool IsPaid { get; set; }                // client's money has been taken (wallet) or handed over (cash)
+    public decimal ServiceFee { get; set; }
+    public string PaymentMethod { get; set; } = "";
+    public bool IsPaid { get; set; }
     public bool CashConfirmedByClient { get; set; }
     [Indexed] public string Status { get; set; } = TxStatus.Pending;
     public bool IsDisputed { get; set; }
@@ -149,8 +149,8 @@ public class WalletEntry
 {
     [PrimaryKey, AutoIncrement] public int EntryId { get; set; }
     [Indexed] public int UserId { get; set; }
-    public decimal Amount { get; set; }              // + in, - out
-    public string Type { get; set; } = "";           // CashIn, Payment, Earning, Fee, Refund, Hold
+    public decimal Amount { get; set; }
+    public string Type { get; set; } = "";
     public string Description { get; set; } = "";
     public int? TransactionId { get; set; }
     public DateTime At { get; set; } = DateTime.Now;
