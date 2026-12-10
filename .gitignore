@@ -15,4 +15,4 @@ obj/
 
 # Keep only the installable app from the publish folder
 /LocalGig/publish/*
-!/LocalGig/publish/com.localgig.app-Signed.apk
+!/LocalGig/publish/com.localgig.app.v2-Signed.apk
