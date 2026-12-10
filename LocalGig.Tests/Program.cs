@@ -10,9 +10,12 @@ var tx = new TransactionService(db); var wallet = new WalletService(db); var adm
 var c = await db.GetAsync();
 
 Check(await c.Table<User>().CountAsync() >= 8, "seed: users created");
+Check((await c.Table<Gig>().Where(g => g.Location != "Online").ToListAsync()).All(g => Math.Abs(g.Latitude - 6.1) < 0.2 && Math.Abs(g.Longitude - 125.17) < 0.2), "every gig has a map pin in GenSan");
+
 Check(await c.Table<GigTransaction>().CountAsync() >= 9, "seed: transactions created");
 var (maria, e1) = await auth.LoginAsync("maria@localgig.com", "maria123"); Check(maria is not null, "login maria " + e1);
 var (bad, e2) = await auth.LoginAsync("maria@localgig.com", "wrong"); Check(bad is null && e2 is not null, "wrong password rejected");
+var (caps, _) = await auth.LoginAsync("  Maria@LocalGig.com ", "maria123"); Check(caps is not null, "email is not case sensitive");
 var (juan, _) = await auth.LoginAsync("JUAN@localgig.com", "juan123"); Check(juan is not null, "login is case-insensitive on email");
 var (adm, _) = await auth.LoginAsync("admin@localgig.com", "admin123"); Check(adm?.Role == Roles.Admin, "admin login");
 var (dup, e3) = await auth.RegisterAsync("Test User", "maria@localgig.com", "09171234567", "San Isidro", "secret1", Roles.Client); Check(dup is null, "duplicate email rejected: " + e3);
@@ -26,6 +29,8 @@ Check(await gigs.SaveGigAsync(gig) is null, "post gig");
 Check(await gigs.SaveGigAsync(new Gig { ClientId = maria.UserId, Title = "x" }) is not null, "invalid gig rejected");
 Check(await gigs.ApplyAsync(gig.GigId, juan!.UserId, 800, "I can do it") is null, "juan applies");
 Check(await gigs.ApplyAsync(gig.GigId, juan.UserId, 800, "again") is not null, "duplicate application rejected");
+Check(await gigs.SaveProfileAsync(new LocalGig.Models.WorkerProfile { WorkerId = juan.UserId, Skills = ", ,", HourlyRate = 300 }) is not null, "profile needs a skill");
+Check(await gigs.SaveProfileAsync(new LocalGig.Models.WorkerProfile { WorkerId = juan.UserId, Skills = "Plumbing", HourlyRate = 5_000_000 }) is not null, "profile rate cap");
 Check(await gigs.ApplyAsync(gig.GigId, nu.UserId, 750, "me too") is null, "nora applies");
 var apps = await gigs.GetApplicantsAsync(gig.GigId); Check(apps.Count == 2, "2 applicants");
 var (ae, txId) = await tx.AcceptApplicationAsync(apps.First(a => a.App.WorkerId == juan.UserId).ApplicationId, maria.UserId);
@@ -36,6 +41,7 @@ Check(await tx.MarkDoneAsync(txId, juan.UserId) is not null, "cannot mark done b
 Check(await tx.StartJobAsync(txId, nu.UserId) is not null, "other worker cannot start");
 Check(await tx.StartJobAsync(txId, juan.UserId) is null, "start → Ongoing");
 Check(await tx.MarkDoneAsync(txId, juan.UserId) is null, "done → For Confirmation");
+Check(await tx.CancelAsync(txId, maria.UserId, "Changed my mind") is not null, "client cannot cancel after work is done");
 var m0 = await wallet.GetBalanceAsync(maria.UserId); var j0 = await wallet.GetBalanceAsync(juan.UserId); var a0 = await wallet.GetBalanceAsync(adm!.UserId);
 Check(await tx.ConfirmAndPayAsync(txId, maria.UserId, PayMethod.Wallet) is null, "pay via wallet");
 Check(await wallet.GetBalanceAsync(maria.UserId) == m0 - 800, "client debited 800");
@@ -70,6 +76,8 @@ var (_, tx3) = await tx.AcceptApplicationAsync((await gigs.GetApplicantsAsync(g3
 await wallet.CashInAsync(maria.UserId, 1000);
 m0 = await wallet.GetBalanceAsync(maria.UserId);
 Check(await tx.PayInAdvanceAsync(tx3, maria.UserId) is null && await wallet.GetBalanceAsync(maria.UserId) == m0 - 500, "pay in advance holds 500");
+Check(await tx.CloseDisputeAsync(tx3, "Looks fine") is not null, "cannot close a dispute that is not open");
+Check(await tx.OpenDisputeAsync(tx3, maria.UserId, "Worker is late") is null && await tx.CloseDisputeAsync(tx3, "Worker arrived, all good") is null && !(await tx.GetAsync(tx3))!.IsDisputed, "admin closes a dispute");
 Check(await tx.CancelAsync(tx3, maria.UserId, "no") is not null, "cancel needs a reason");
 Check(await tx.CancelAsync(tx3, maria.UserId, "Schedule changed") is null, "cancel");
 Check(await wallet.GetBalanceAsync(maria.UserId) == m0 && (await tx.GetAsync(tx3))!.Tx.RefundedAmount == 500, "refund back to client");
@@ -82,4 +90,15 @@ Check((await gigs.SearchOpenGigsAsync(juan.UserId, "tutor", null, null, null, nu
 Check(await admin.SetBlockedAsync(nu.UserId, true) is null && (await auth.LoginAsync("nora@test.com", "secret1")).user is null, "blocked user can't sign in");
 Check(await admin.DeleteCategoryAsync(cats[0].CategoryId) is not null, "used category can't be deleted");
 Check(await wallet.TotalEarnedAsync(juan.UserId) > 0, "worker total earned");
+var chat = new ChatService(db);
+var ct = await c.Table<GigTransaction>().Where(t => t.WorkerId == juan.UserId && t.Status == TxStatus.Pending).FirstAsync();
+var before = await chat.UnreadCountAsync(ct.ClientId);
+Check(await chat.SendAsync(ct.TransactionId, juan.UserId, "On my way") is null && await chat.UnreadCountAsync(ct.ClientId) == before + 1, "chat: worker message reaches client");
+Check(await chat.SendAsync(ct.TransactionId, nu.UserId, "hi") is not null, "chat: outsiders can't send");
+Check(await chat.SendAsync(ct.TransactionId, juan.UserId, "   ") is not null, "chat: empty message rejected");
+await chat.MarkReadAsync(ct.TransactionId, ct.ClientId);
+Check((await chat.GetThreadsAsync(ct.ClientId)).Single(t => t.TransactionId == ct.TransactionId).Unread == 0, "chat: marked read and listed");
+var mg = (await c.Table<GigMedia>().FirstAsync()).GigId;
+Check(await gigs.SetMediaAsync(mg, Enumerable.Range(0, 7).Select(i => new GigMedia { Path = $"p{i}.jpg" }).ToList()) is not null, "media: more than 6 rejected");
+Check(await gigs.SetMediaAsync(mg, [new GigMedia { Path = "a.jpg" }, new GigMedia { Path = "b.mp4", IsVideo = true }]) is null && (await gigs.GetMediaAsync(mg)).Count == 2, "media: photos and videos saved");
 Console.WriteLine(fails == 0 ? "\nALL PASSED" : $"\n{fails} FAILED");

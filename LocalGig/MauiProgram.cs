@@ -25,6 +25,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<WalletService>();
         builder.Services.AddSingleton<NotificationService>();
         builder.Services.AddSingleton<AdminService>();
+        builder.Services.AddSingleton<ChatService>();
 
 #if ANDROID
         var clear = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);

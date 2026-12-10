@@ -50,6 +50,25 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <Border x:Name="LocationCard" Style="{StaticResource Card}" IsVisible="False">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="44,*" ColumnSpacing="12">
+                            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 14" BackgroundColor="{StaticResource PrimaryLight}" VerticalOptions="Start">
+                                <Image Source="ic_m_pin.png" WidthRequest="22" HeightRequest="22" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                <Label Text="Job location" Style="{StaticResource Caption}" />
+                                <Label x:Name="AddressLabel" FontFamily="InterBold" FontSize="15" />
+                                <Label x:Name="DistanceLabel" Style="{StaticResource Caption}" IsVisible="False" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Text="View on map" Style="{StaticResource OutlineButton}" Clicked="OnViewMap" />
+                            <Button Grid.Column="1" Text="Directions" ImageSource="ic_w_nav.png" Clicked="OnDirections" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="10">
                         <Grid ColumnDefinitions="*,Auto"><Label Text="Amount" TextColor="{StaticResource TextSecondary}" /><Label Grid.Column="1" x:Name="AmountLabel" FontFamily="InterBold" /></Grid>

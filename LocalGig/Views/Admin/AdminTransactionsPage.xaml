@@ -4,12 +4,19 @@
             xmlns:v="clr-namespace:LocalGig.Views"
             xmlns:c="clr-namespace:LocalGig.Controls"
             x:Class="LocalGig.Views.Admin.AdminTransactionsPage"
-            Title="All Transactions">
+            Title="All Transactions"
+            Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout x:Name="PageHeader" Padding="20,24,20,4" Spacing="2">
+            <Label Text="Transactions" Style="{StaticResource PageTitle}" FontSize="26" />
+            <Label Text="Every booking on the platform" Style="{StaticResource Caption}" FontSize="13" />
+        </VerticalStackLayout>
+        <ContentView Grid.Row="1">
     <Grid RowDefinitions="Auto,Auto,Auto,*">
         <Border Style="{StaticResource InputBox}" Margin="16,12,16,0">
             <Grid ColumnDefinitions="Auto,*">
                 <Image Source="ic_search.png" WidthRequest="18" HeightRequest="18" Opacity="0.6" />
-                <Entry Grid.Column="1" x:Name="SearchEntry" Placeholder="Reference no., name or gig" Margin="8,0,0,0" TextChanged="OnSearch" />
+                <Entry Grid.Column="1" x:Name="SearchEntry" MaxLength="60" Placeholder="Reference no., name or gig" Margin="8,0,0,0" TextChanged="OnSearch" />
             </Grid>
         </Border>
         <c:ChipGroup Grid.Row="1" x:Name="Filter" Items="All|Disputed|Pending|Ongoing|For Confirmation|Completed|Cancelled" Padding="16,10,16,4" SelectionChanged="OnFilter" />
@@ -47,5 +54,7 @@
             </CollectionView.EmptyView>
             <CollectionView.Footer><BoxView HeightRequest="16" Color="Transparent" /></CollectionView.Footer>
         </CollectionView>
+    </Grid>
+        </ContentView>
     </Grid>
 </v:BasePage>

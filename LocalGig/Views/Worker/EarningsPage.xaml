@@ -75,7 +75,7 @@
                         <DataTemplate>
                             <Border Style="{StaticResource Card}" Padding="14">
                                 <Grid ColumnDefinitions="40,*" ColumnSpacing="12">
-                                    <c:Avatar Initials="{Binding ReviewerInitials}" Size="40" />
+                                    <c:Avatar Initials="{Binding ReviewerInitials}" Photo="{Binding ReviewerPhoto}" Size="40" />
                                     <VerticalStackLayout Grid.Column="1" Spacing="2">
                                         <Grid ColumnDefinitions="*,Auto">
                                             <Label Text="{Binding ReviewerName}" FontFamily="InterBold" />

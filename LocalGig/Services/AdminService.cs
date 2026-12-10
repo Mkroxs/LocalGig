@@ -71,7 +71,7 @@ public class AdminService(AppDatabase database, NotificationService notes)
     public async Task<List<CategoryItem>> GetCategoryItemsAsync()
     {
         var db = await database.GetAsync();
-        var cats = await db.Table<Category>().OrderBy(c => c.Name).ToListAsync();
+        var cats = (await db.Table<Category>().ToListAsync()).OrderBy(c => c.Name == "Other").ThenBy(c => c.Name).ToList();
         var gigs = await db.Table<Gig>().Where(g => g.Status != GigStatus.Removed).ToListAsync();
         return cats.Select(c => new CategoryItem { Category = c, GigCount = gigs.Count(g => g.CategoryId == c.CategoryId) }).ToList();
     }
@@ -110,7 +110,7 @@ public class AdminService(AppDatabase database, NotificationService notes)
         {
             var e = s.AddDays(6) > to.Date ? to.Date : s.AddDays(6);
             var fee = done.Where(t => t.CompletedAt!.Value.Date >= s && t.CompletedAt!.Value.Date <= e).Sum(t => t.ServiceFee);
-            weeks.Add(new BarItem { Label = $"{s:MMM d}–{e:d}", ValueText = Fmt.Peso(fee), Fraction = (double)fee });
+            weeks.Add(new BarItem { Label = $"{s:MMM d} – {e:MMM d}", ValueText = Fmt.Peso(fee), Fraction = (double)fee });
         }
         var maxW = weeks.Count == 0 ? 1 : Math.Max(1, weeks.Max(w => w.Fraction));
         weeks.ForEach(w => w.Fraction /= maxW);
@@ -128,7 +128,7 @@ public class AdminService(AppDatabase database, NotificationService notes)
         var top = done.GroupBy(t => t.WorkerId).Select(gr => (id: gr.Key, net: gr.Sum(t => t.WorkerNet), jobs: gr.Count()))
             .OrderByDescending(x => x.net).Take(5).Select((x, i) => new TopWorkerItem
             {
-                Rank = i + 1, Name = users.GetValueOrDefault(x.id)?.FullName ?? "", Initials = users.GetValueOrDefault(x.id)?.Initials ?? "",
+                Rank = i + 1, Name = users.GetValueOrDefault(x.id)?.FullName ?? "", Initials = users.GetValueOrDefault(x.id)?.Initials ?? "", Photo = users.GetValueOrDefault(x.id)?.PhotoPath ?? "",
                 Sub = $"{x.jobs} jobs", EarnedText = Fmt.Peso(x.net),
             }).ToList();
 

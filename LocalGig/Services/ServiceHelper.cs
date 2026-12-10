@@ -11,4 +11,5 @@ public static class ServiceHelper
     public static WalletService Wallet => Get<WalletService>();
     public static NotificationService Notes => Get<NotificationService>();
     public static AdminService Admin => Get<AdminService>();
+    public static ChatService Chat => Get<ChatService>();
 }

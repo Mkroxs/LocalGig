@@ -4,7 +4,14 @@
             xmlns:v="clr-namespace:LocalGig.Views"
             xmlns:c="clr-namespace:LocalGig.Controls"
             x:Class="LocalGig.Views.Admin.AdminGigsPage"
-            Title="Gigs &amp; Categories">
+            Title="Gigs &amp; Categories"
+            Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout x:Name="PageHeader" Padding="20,24,20,4" Spacing="2">
+            <Label Text="Gigs &amp; Categories" Style="{StaticResource PageTitle}" FontSize="26" />
+            <Label Text="Moderate listings and categories" Style="{StaticResource Caption}" FontSize="13" />
+        </VerticalStackLayout>
+        <ContentView Grid.Row="1">
     <Grid RowDefinitions="Auto,*">
         <c:ChipGroup x:Name="Mode" Items="Gigs|Categories" Padding="16,12" SelectionChanged="OnMode" />
 
@@ -55,5 +62,7 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
+    </Grid>
+        </ContentView>
     </Grid>
 </v:BasePage>

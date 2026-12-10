@@ -5,7 +5,7 @@ namespace LocalGig;
 
 public partial class AppShell : Shell
 {
-    public AppShell()
+    public AppShell(User? user = null)
     {
         InitializeComponent();
         Routing.RegisterRoute("register", typeof(Views.Auth.RegisterPage));
@@ -18,14 +18,20 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("receipt", typeof(Views.Shared.ReceiptPage));
         Routing.RegisterRoute("history", typeof(Views.Shared.HistoryPage));
         Routing.RegisterRoute("notifications", typeof(Views.Shared.NotificationsPage));
-        Loaded += async (_, _) => await RestoreAsync();
+        Routing.RegisterRoute("editprofile", typeof(Views.Shared.EditProfilePage));
+        Routing.RegisterRoute("changepassword", typeof(Views.Shared.ChangePasswordPage));
+        Routing.RegisterRoute("messages", typeof(Views.Shared.MessagesPage));
+        Routing.RegisterRoute("chat", typeof(Views.Shared.ChatPage));
+        Routing.RegisterRoute("photo", typeof(Views.Shared.PhotoViewerPage));
+        if (user is not null) CurrentItem = Items.First(i => i.Route == HomeTab(user));
     }
 
-    async Task RestoreAsync()
+    static string HomeTab(User user) => user.Role switch
     {
-        var user = await ServiceHelper.Auth.RestoreSessionAsync();
-        if (user is not null) await GoHomeAsync(user);
-    }
+        Roles.Admin => "admin",
+        Roles.Worker => "worker",
+        _ => "client",
+    };
 
     public static Task GoHomeAsync(User user) => Current.GoToAsync(user.Role switch
     {

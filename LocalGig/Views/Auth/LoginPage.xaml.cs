@@ -9,6 +9,7 @@ public partial class LoginPage : BasePage
         ErrorLabel.IsVisible = false;
         var (user, error) = await Auth.LoginAsync(EmailEntry.Text ?? "", PasswordEntry.Text ?? "");
         if (user is null) { ErrorLabel.Text = error; ErrorLabel.IsVisible = true; return; }
+        HideKeyboard();
         PasswordEntry.Text = "";
         await AppShell.GoHomeAsync(user);
     });

@@ -5,10 +5,10 @@ namespace LocalGig.Services;
 
 public class NotificationService(AppDatabase database)
 {
-    public async Task AddAsync(int userId, string title, string body)
+    public async Task AddAsync(int userId, string title, string body, string? link = null)
     {
         var db = await database.GetAsync();
-        await db.InsertAsync(new Notification { UserId = userId, Title = title, Body = body });
+        await db.InsertAsync(new Notification { UserId = userId, Title = title, Body = body, Link = link });
     }
 
     public async Task<List<Notification>> GetAsync(int userId)

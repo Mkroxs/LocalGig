@@ -3,6 +3,7 @@
             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
             xmlns:v="clr-namespace:LocalGig.Views"
             x:Class="LocalGig.Views.Auth.LoginPage"
+            Shell.NavBarIsVisible="False"
             BackgroundColor="White">
     <ScrollView>
         <VerticalStackLayout>
@@ -23,11 +24,11 @@
             <VerticalStackLayout Padding="24,18" Spacing="0">
                 <Label Text="Email" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBox}">
-                    <Entry x:Name="EmailEntry" Placeholder="you@email.com" Keyboard="Email" ReturnType="Next" />
+                    <Entry x:Name="EmailEntry" MaxLength="100" Placeholder="you@email.com" Keyboard="Email" ReturnType="Next" />
                 </Border>
                 <Label Text="Password" Style="{StaticResource FieldLabel}" />
-                <Border Style="{StaticResource InputBox}">
-                    <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True" ReturnType="Go" Completed="OnSignIn" />
+                <Border Style="{StaticResource InputBox}" Padding="12,0,4,0">
+                    <Grid ColumnDefinitions="*,Auto"><Entry x:Name="PasswordEntry" MaxLength="64" Placeholder="Password" IsPassword="True" ReturnType="Go" Completed="OnSignIn" /><v:PasswordToggle Grid.Column="1" /></Grid>
                 </Border>
                 <Label x:Name="ErrorLabel" Style="{StaticResource ErrorText}" IsVisible="False" Margin="0,12,0,0" />
                 <Button Text="Sign In" Clicked="OnSignIn" Margin="0,20,0,0" />

@@ -14,7 +14,7 @@ public partial class ApplicantsPage : BasePage, IQueryAttributable
     async Task LoadAsync()
     {
         var gig = await Gigs.GetGigItemAsync(_gigId);
-        if (gig is null) return;
+        if (gig is null) { await Ok("This gig is no longer available.", "Not found"); await Shell.Current.GoToAsync(".."); return; }
         GigTitle.Text = gig.Title; GigMeta.Text = gig.MetaText + " · " + gig.ScheduleText; GigCount.Text = gig.ApplicantText;
         List.ItemsSource = await Gigs.GetApplicantsAsync(_gigId);
     }
@@ -23,7 +23,7 @@ public partial class ApplicantsPage : BasePage, IQueryAttributable
     {
         if (((Button)sender!).CommandParameter is not ApplicationItem a) return;
         var fee = Services.TransactionService.FeeFor(a.App.ProposedPrice);
-        if (!await DisplayAlert($"Hire {a.WorkerName}?",
+        if (!await DisplayAlertAsync($"Hire {a.WorkerName}?",
             $"A transaction will be created for {a.PriceText}.\nService fee (5%): {Fmt.Peso(fee)} · Worker receives {Fmt.Peso(a.App.ProposedPrice - fee)}.\nOther applicants will be notified.",
             "Hire", "Cancel")) return;
         var (error, txId) = await Tx.AcceptApplicationAsync(a.ApplicationId, Me.UserId);
@@ -35,7 +35,7 @@ public partial class ApplicantsPage : BasePage, IQueryAttributable
     async void OnReject(object? sender, EventArgs e) => await Busy(async () =>
     {
         if (((Button)sender!).CommandParameter is not ApplicationItem a) return;
-        if (!await DisplayAlert("Reject applicant?", $"{a.WorkerName} will be notified.", "Reject", "Cancel")) return;
+        if (!await DisplayAlertAsync("Reject applicant?", $"{a.WorkerName} will be notified.", "Reject", "Cancel")) return;
         if (await Ok(await Gigs.RejectApplicationAsync(a.ApplicationId))) await LoadAsync();
     });
 }

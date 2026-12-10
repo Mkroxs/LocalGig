@@ -30,7 +30,7 @@
                     <Label x:Name="RateTitle" Style="{StaticResource Section}" />
                     <HorizontalStackLayout x:Name="Stars" Spacing="6" HorizontalOptions="Center" />
                     <Border Style="{StaticResource InputBox}" HeightRequest="90">
-                        <Editor x:Name="CommentEditor" Placeholder="Share a short comment (optional)" />
+                        <Editor x:Name="CommentEditor" MaxLength="300" Placeholder="Share a short comment (optional)" />
                     </Border>
                     <Button Text="Submit Review" Clicked="OnSubmit" />
                 </VerticalStackLayout>

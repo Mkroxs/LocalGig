@@ -52,6 +52,7 @@ public class User
     [NotNull] public string PasswordSalt { get; set; } = "";
     [NotNull, Indexed] public string Role { get; set; } = Roles.Client;
     public string Barangay { get; set; } = "";
+    public string PhotoPath { get; set; } = "";
     public bool IsBlocked { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
@@ -85,6 +86,8 @@ public class Gig
     public decimal Budget { get; set; }
     public string Location { get; set; } = "";
     public string Barangay { get; set; } = "";
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
     public DateTime ScheduleDate { get; set; }
     [Indexed] public string Status { get; set; } = GigStatus.Open;
     public int ReportCount { get; set; }
@@ -175,6 +178,29 @@ public class Notification
     [Indexed] public int UserId { get; set; }
     public string Title { get; set; } = "";
     public string Body { get; set; } = "";
+    public bool IsRead { get; set; }
+    public string? Link { get; set; }
+    public DateTime At { get; set; } = DateTime.Now;
+}
+
+[Table("GigMedia")]
+public class GigMedia
+{
+    [PrimaryKey, AutoIncrement] public int MediaId { get; set; }
+    [Indexed] public int GigId { get; set; }
+    public string Path { get; set; } = "";
+    public bool IsVideo { get; set; }
+    public int SortOrder { get; set; }
+}
+
+[Table("Messages")]
+public class ChatMessage
+{
+    [PrimaryKey, AutoIncrement] public int MessageId { get; set; }
+    [Indexed] public int TransactionId { get; set; }
+    [Indexed] public int SenderId { get; set; }
+    [Indexed] public int ReceiverId { get; set; }
+    public string Text { get; set; } = "";
     public bool IsRead { get; set; }
     public DateTime At { get; set; } = DateTime.Now;
 }

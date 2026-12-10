@@ -11,7 +11,7 @@
 		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
 
 		<ApplicationTitle>Local Gig</ApplicationTitle>
-		<ApplicationId>com.localgig.app</ApplicationId>
+		<ApplicationId>com.localgig.app.v2</ApplicationId>
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
@@ -23,6 +23,7 @@
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0E7C66" BaseSize="128,128" />
 
 		<MauiImage Include="Resources\Images\*" />
+		<MauiImage Update="Resources\Images\gig_*.svg" BaseSize="400,300" />
 		<MauiFont Include="Resources\Fonts\*" />
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
@@ -32,6 +33,7 @@
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
 		<PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
 		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="2.1.14" />
 	</ItemGroup>
 
 </Project>

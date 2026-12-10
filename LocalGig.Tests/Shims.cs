@@ -7,3 +7,6 @@ public static class Preferences
     public static void Set(string k, int v) => D[k] = v;
     public static void Remove(string k) => D.Remove(k);
 }
+public static class Colors { public static readonly Color White = new(); }
+public struct LayoutOptions { public static readonly LayoutOptions Start = new(), End = new(); }
+public struct Thickness { public Thickness(double l, double t, double r, double b) { } }

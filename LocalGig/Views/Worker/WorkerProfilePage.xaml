@@ -21,7 +21,7 @@
             <Label Text="Skills" Style="{StaticResource FieldLabel}" />
             <c:ChipGroup x:Name="SkillPreview" />
             <Border Style="{StaticResource InputBox}" Margin="0,8,0,0">
-                <Entry x:Name="SkillsEntry" Placeholder="Plumbing, Electrical, Tutoring" TextChanged="OnSkillsChanged" />
+                <Entry x:Name="SkillsEntry" MaxLength="150" Placeholder="Plumbing, Electrical, Tutoring" TextChanged="OnSkillsChanged" />
             </Border>
             <Label Text="Separate skills with commas." Style="{StaticResource Caption}" Margin="2,6,0,0" />
 
@@ -29,14 +29,14 @@
             <Border Style="{StaticResource InputBox}">
                 <Grid ColumnDefinitions="Auto,*,Auto">
                     <Label Text="₱" FontFamily="InterBold" FontSize="16" VerticalOptions="Center" Margin="0,0,4,0" />
-                    <Entry Grid.Column="1" x:Name="RateEntry" Keyboard="Numeric" FontFamily="InterBold" />
+                    <Entry Grid.Column="1" x:Name="RateEntry" MaxLength="9" Keyboard="Numeric" FontFamily="InterBold" />
                     <Label Grid.Column="2" Text="/ hour" Style="{StaticResource Caption}" VerticalOptions="Center" />
                 </Grid>
             </Border>
 
             <Label Text="About you" Style="{StaticResource FieldLabel}" />
             <Border Style="{StaticResource InputBox}" HeightRequest="110">
-                <Editor x:Name="BioEditor" Placeholder="Experience, tools you bring, areas you cover" />
+                <Editor x:Name="BioEditor" MaxLength="500" Placeholder="Experience, tools you bring, areas you cover" />
             </Border>
 
             <Button Text="Save Profile" Clicked="OnSave" Margin="0,20,0,0" />

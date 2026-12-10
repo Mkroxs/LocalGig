@@ -13,6 +13,7 @@
             <c:NotEmptyConverter x:Key="HasValue" />
             <c:InOutColorConverter x:Key="InOutColor" />
             <c:InOutBgConverter x:Key="InOutBg" />
+            <c:InOutIconConverter x:Key="InOutIcon" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

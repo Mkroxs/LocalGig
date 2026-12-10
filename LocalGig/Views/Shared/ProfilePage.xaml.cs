@@ -8,44 +8,36 @@ public partial class ProfilePage : BasePage
 {
     public ProfilePage() => InitializeComponent();
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
         var me = Me;
-        Av.Initials = me.Initials;
-        Av.Fill = (Color)Application.Current!.Resources[me.Role == Roles.Worker ? "WorkerBlue" : "Primary"];
+        Av.Initials = me.Initials; Av.Photo = me.PhotoPath;
+        Av.Fill = (Color)Application.Current!.Resources[me.Role switch { Roles.Worker => "WorkerBlue", Roles.Admin => "AdminPurple", _ => "PrimaryDark" }];
         NameLabel.Text = me.FullName; EmailLabel.Text = me.Email; RolePill.Text = me.Role;
-        NameEntry.Text = me.FullName; PhoneEntry.Text = me.Phone; BrgyEntry.Text = me.Barangay;
-        WorkerProfileButton.IsVisible = me.Role == Roles.Worker;
+        PhoneRow.Value = FormatPhone(me.Phone); BrgyRow.Value = string.IsNullOrWhiteSpace(me.Barangay) ? "" : $"Brgy. {me.Barangay}";
+        SinceRow.Value = me.CreatedAt.ToString("MMMM d, yyyy");
+        WorkerRow.IsVisible = WorkerDivider.IsVisible = me.Role == Roles.Worker;
+        NotificationsRow.Badge = await Notes.UnreadCountAsync(me.UserId);
+        MessagesRow.IsVisible = MessagesDivider.IsVisible = me.Role != Roles.Admin;
+        MessagesRow.Badge = await Chat.UnreadCountAsync(me.UserId);
     }
 
-    async void OnSaveProfile(object? sender, EventArgs e) => await Busy(async () =>
+    static string FormatPhone(string phone)
     {
-        if (!await Ok(await Auth.UpdateProfileAsync(NameEntry.Text ?? "", PhoneEntry.Text ?? "", BrgyEntry.Text ?? ""))) return;
-        Toast("Profile updated");
-        OnAppearing();
-    });
+        var d = new string(phone.Where(char.IsDigit).ToArray());
+        return d.Length == 11 && d.StartsWith("09") ? $"{d[..4]} {d[4..7]} {d[7..]}" : phone;
+    }
 
-    async void OnChangePassword(object? sender, EventArgs e) => await Busy(async () =>
-    {
-        if (!await Ok(await Auth.ChangePasswordAsync(CurrentPw.Text ?? "", NewPw.Text ?? ""))) return;
-        CurrentPw.Text = NewPw.Text = "";
-        Toast("Password updated");
-    });
-
+    async void OnEditProfile(object? sender, EventArgs e) => await Shell.Current.GoToAsync("editprofile");
+    async void OnChangePassword(object? sender, EventArgs e) => await Shell.Current.GoToAsync("changepassword");
     async void OnWorkerProfile(object? sender, EventArgs e) => await Shell.Current.GoToAsync("workerprofile");
+    async void OnMessages(object? sender, EventArgs e) => await Shell.Current.GoToAsync("messages");
     async void OnNotifications(object? sender, EventArgs e) => await Shell.Current.GoToAsync("notifications");
     async void OnHistory(object? sender, EventArgs e) => await Shell.Current.GoToAsync("history");
 
     async void OnLogout(object? sender, EventArgs e)
     {
-        if (await DisplayAlert("Log out?", "You can sign in again any time.", "Log Out", "Cancel")) await AppShell.LogoutAsync();
+        if (await DisplayAlertAsync("Log out?", "You can sign in again any time.", "Log Out", "Cancel")) await AppShell.LogoutAsync();
     }
-
-    async void OnReset(object? sender, EventArgs e) => await Busy(async () =>
-    {
-        if (!await DisplayAlert("Reset demo data?", "This deletes the local database and loads the original demo accounts, gigs and transactions again.", "Reset", "Cancel")) return;
-        await ServiceHelper.Get<AppDatabase>().ResetAsync();
-        await AppShell.LogoutAsync();
-    });
 }

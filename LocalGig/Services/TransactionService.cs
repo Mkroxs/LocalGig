@@ -21,7 +21,8 @@ public class TransactionService(AppDatabase database)
 
     private static GigTransaction Load(SQLiteConnection c, int txId) => c.Find<GigTransaction>(txId) ?? throw new RuleException("Transaction not found.");
     private static void Log(SQLiteConnection c, GigTransaction tx, string note) => c.Insert(new TransactionLog { TransactionId = tx.TransactionId, Status = tx.Status, Note = note });
-    private static void Notify(SQLiteConnection c, int userId, string title, string body) => c.Insert(new Notification { UserId = userId, Title = title, Body = body });
+    private static void Notify(SQLiteConnection c, int userId, string title, string body, string? link = null) => c.Insert(new Notification { UserId = userId, Title = title, Body = body, Link = link });
+    private static string TxLink(GigTransaction tx) => $"transaction?id={tx.TransactionId}";
     private static string Name(SQLiteConnection c, int userId) => c.Find<User>(userId)?.FullName ?? "Someone";
     private static string GigTitle(SQLiteConnection c, int gigId) => c.Find<Gig>(gigId)?.Title ?? "your gig";
     private static int PlatformId(SQLiteConnection c) => c.Table<User>().Where(u => u.Role == Roles.Admin).OrderBy(u => u.UserId).First().UserId;
@@ -57,7 +58,7 @@ public class TransactionService(AppDatabase database)
             foreach (var other in c.Table<GigApplication>().Where(a => a.GigId == gig.GigId && a.ApplicationId != applicationId && a.Status == AppStatus.Pending).ToList())
             {
                 other.Status = AppStatus.Rejected; c.Update(other);
-                Notify(c, other.WorkerId, "Application not selected", $"Another worker was hired for \"{gig.Title}\".");
+                Notify(c, other.WorkerId, "Application not selected", $"Another worker was hired for \"{gig.Title}\".", "//worker/applications");
             }
             gig.Status = GigStatus.Hired; c.Update(gig);
 
@@ -69,7 +70,7 @@ public class TransactionService(AppDatabase database)
             c.Insert(tx);
             txId = tx.TransactionId;
             Log(c, tx, $"{Name(c, clientId)} hired {Name(c, app.WorkerId)} for {Fmt.Peso(tx.Amount)}");
-            Notify(c, app.WorkerId, "You're hired!", $"{Name(c, clientId)} accepted your application for \"{gig.Title}\". Ref {tx.ReferenceNo}.");
+            Notify(c, app.WorkerId, "You're hired!", $"{Name(c, clientId)} accepted your application for \"{gig.Title}\". Ref {tx.ReferenceNo}.", TxLink(tx));
         });
         return (error, txId);
     }
@@ -82,7 +83,7 @@ public class TransactionService(AppDatabase database)
         tx.Status = TxStatus.Ongoing; c.Update(tx);
         var gig = c.Find<Gig>(tx.GigId); if (gig is not null) { gig.Status = GigStatus.Ongoing; c.Update(gig); }
         Log(c, tx, $"{Name(c, workerId)} started the job");
-        Notify(c, tx.ClientId, "Job started", $"{Name(c, workerId)} started \"{GigTitle(c, tx.GigId)}\".");
+        Notify(c, tx.ClientId, "Job started", $"{Name(c, workerId)} started \"{GigTitle(c, tx.GigId)}\".", TxLink(tx));
     });
 
     public Task<string?> MarkDoneAsync(int txId, int workerId) => RunAsync(c =>
@@ -92,7 +93,7 @@ public class TransactionService(AppDatabase database)
         if (tx.Status != TxStatus.Ongoing) throw new RuleException("Only Ongoing jobs can be marked as done.");
         tx.Status = TxStatus.ForConfirmation; c.Update(tx);
         Log(c, tx, $"{Name(c, workerId)} marked it as done");
-        Notify(c, tx.ClientId, "Please confirm the work", $"{Name(c, workerId)} marked \"{GigTitle(c, tx.GigId)}\" as done. Confirm and pay.");
+        Notify(c, tx.ClientId, "Please confirm the work", $"{Name(c, workerId)} marked \"{GigTitle(c, tx.GigId)}\" as done. Confirm and pay.", TxLink(tx));
     });
 
     public Task<string?> PayInAdvanceAsync(int txId, int clientId) => RunAsync(c =>
@@ -116,7 +117,7 @@ public class TransactionService(AppDatabase database)
         {
             tx.PaymentMethod = PayMethod.Cash; tx.CashConfirmedByClient = true; c.Update(tx);
             Log(c, tx, $"{Name(c, clientId)} confirmed paying {Fmt.Peso(tx.Amount)} in cash");
-            Notify(c, tx.WorkerId, "Confirm cash received", $"{Name(c, clientId)} says they paid {Fmt.Peso(tx.Amount)} in cash for \"{GigTitle(c, tx.GigId)}\".");
+            Notify(c, tx.WorkerId, "Confirm cash received", $"{Name(c, clientId)} says they paid {Fmt.Peso(tx.Amount)} in cash for \"{GigTitle(c, tx.GigId)}\".", TxLink(tx));
             return;
         }
 
@@ -143,8 +144,8 @@ public class TransactionService(AppDatabase database)
         tx.Status = TxStatus.Completed; tx.CompletedAt = DateTime.Now; c.Update(tx);
         var gig = c.Find<Gig>(tx.GigId); if (gig is not null) { gig.Status = GigStatus.Completed; c.Update(gig); }
         Log(c, tx, note);
-        Notify(c, tx.WorkerId, "Payment received", $"{Fmt.Peso(tx.WorkerNet)} for \"{GigTitle(c, tx.GigId)}\" (after 5% fee).");
-        Notify(c, tx.ClientId, "Job completed", $"Receipt {tx.ReferenceNo} · {Fmt.Peso(tx.Amount)}. Don't forget to rate {Name(c, tx.WorkerId)}.");
+        Notify(c, tx.WorkerId, "Payment received", $"{Fmt.Peso(tx.WorkerNet)} for \"{GigTitle(c, tx.GigId)}\" (after 5% fee).", TxLink(tx));
+        Notify(c, tx.ClientId, "Job completed", $"Receipt {tx.ReferenceNo} · {Fmt.Peso(tx.Amount)}. Don't forget to rate {Name(c, tx.WorkerId)}.", $"receipt?id={tx.TransactionId}");
     }
 
     public Task<string?> CancelAsync(int txId, int byUserId, string reason, bool asAdmin = false) => RunAsync(c =>
@@ -152,6 +153,7 @@ public class TransactionService(AppDatabase database)
         var tx = Load(c, txId);
         if (!asAdmin && byUserId != tx.ClientId && byUserId != tx.WorkerId) throw new RuleException("This is not your transaction.");
         if (tx.Status is TxStatus.Completed or TxStatus.Cancelled) throw new RuleException("This transaction is already closed.");
+        if (!asAdmin && tx.Status == TxStatus.ForConfirmation) throw new RuleException("The work is already marked as done. Use Report a problem so an admin can review it.");
         if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5) throw new RuleException("Please give a reason (at least 5 characters).");
 
         if (tx.IsPaid && tx.PaymentMethod == PayMethod.Wallet)
@@ -164,8 +166,8 @@ public class TransactionService(AppDatabase database)
         var who = asAdmin ? "Admin" : Name(c, byUserId);
         Log(c, tx, $"Cancelled by {who}: {tx.CancelReason}" + (tx.RefundedAmount > 0 ? $" · {Fmt.Peso(tx.RefundedAmount)} refunded" : ""));
         var body = $"\"{GigTitle(c, tx.GigId)}\" was cancelled. Reason: {tx.CancelReason}" + (tx.RefundedAmount > 0 ? $" {Fmt.Peso(tx.RefundedAmount)} refunded to the client's wallet." : "");
-        Notify(c, tx.ClientId, "Booking cancelled", body);
-        Notify(c, tx.WorkerId, "Booking cancelled", body);
+        Notify(c, tx.ClientId, "Booking cancelled", body, TxLink(tx));
+        Notify(c, tx.WorkerId, "Booking cancelled", body, TxLink(tx));
     });
 
     public Task<string?> OpenDisputeAsync(int txId, int clientId, string note) => RunAsync(c =>
@@ -176,7 +178,18 @@ public class TransactionService(AppDatabase database)
         if (string.IsNullOrWhiteSpace(note)) throw new RuleException("Please describe the problem.");
         tx.IsDisputed = true; tx.DisputeNote = note.Trim(); c.Update(tx);
         Log(c, tx, "Dispute opened: " + tx.DisputeNote);
-        Notify(c, PlatformId(c), "New dispute", $"{tx.ReferenceNo}: {tx.DisputeNote}");
+        Notify(c, PlatformId(c), "New dispute", $"{tx.ReferenceNo}: {tx.DisputeNote}", TxLink(tx));
+    });
+
+    public Task<string?> CloseDisputeAsync(int txId, string note) => RunAsync(c =>
+    {
+        var tx = Load(c, txId);
+        if (!tx.IsDisputed) throw new RuleException("There is no open dispute.");
+        if (string.IsNullOrWhiteSpace(note) || note.Trim().Length < 5) throw new RuleException("Please add a short note (at least 5 characters).");
+        tx.IsDisputed = false; c.Update(tx);
+        Log(c, tx, "Dispute closed by admin: " + note.Trim());
+        Notify(c, tx.ClientId, "Dispute closed", $"{tx.ReferenceNo}: {note.Trim()}", TxLink(tx));
+        Notify(c, tx.WorkerId, "Dispute closed", $"{tx.ReferenceNo}: {note.Trim()}", TxLink(tx));
     });
 
     public async Task<TxItem?> GetAsync(int txId) => (await ToItemsAsync([await (await database.GetAsync()).FindAsync<GigTransaction>(txId)])).FirstOrDefault();
@@ -224,6 +237,7 @@ public class TransactionService(AppDatabase database)
             {
                 Tx = t, GigTitle = g?.Title ?? "(removed gig)",
                 ClientName = users.GetValueOrDefault(t.ClientId)?.FullName ?? "", WorkerName = users.GetValueOrDefault(t.WorkerId)?.FullName ?? "",
+                ClientPhoto = users.GetValueOrDefault(t.ClientId)?.PhotoPath ?? "", WorkerPhoto = users.GetValueOrDefault(t.WorkerId)?.PhotoPath ?? "",
                 CategoryName = g is null ? "" : cats.GetValueOrDefault(g.CategoryId, ""), Schedule = g?.ScheduleDate ?? t.CreatedAt,
                 Location = g is null ? "" : $"{g.Location}",
             };

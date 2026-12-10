@@ -22,6 +22,7 @@ public class GigItem
     public Gig Gig { get; set; } = new();
     public string CategoryName { get; set; } = "";
     public string ClientName { get; set; } = "";
+    public string ClientPhoto { get; set; } = "";
     public double ClientRating { get; set; }
     public int ApplicantCount { get; set; }
     public bool AlreadyApplied { get; set; }
@@ -46,6 +47,7 @@ public class ApplicationItem
     public string ClientName { get; set; } = "";
     public string WorkerName { get; set; } = "";
     public string WorkerInitials { get; set; } = "";
+    public string WorkerPhoto { get; set; } = "";
     public string WorkerSkills { get; set; } = "";
     public double WorkerRating { get; set; }
     public int WorkerJobs { get; set; }
@@ -65,6 +67,8 @@ public class TxItem
     public string GigTitle { get; set; } = "";
     public string ClientName { get; set; } = "";
     public string WorkerName { get; set; } = "";
+    public string ClientPhoto { get; set; } = "";
+    public string WorkerPhoto { get; set; } = "";
     public string CategoryName { get; set; } = "";
     public DateTime Schedule { get; set; }
     public string Location { get; set; } = "";
@@ -102,6 +106,7 @@ public class ReviewItem
 {
     public string ReviewerName { get; set; } = "";
     public string ReviewerInitials { get; set; } = "";
+    public string ReviewerPhoto { get; set; } = "";
     public int Rating { get; set; }
     public string Comment { get; set; } = "";
     public DateTime At { get; set; }
@@ -115,6 +120,7 @@ public class UserItem
     public int ReportCount { get; set; }
     public string Name => User.FullName;
     public string Initials => User.Initials;
+    public string Photo => User.PhotoPath;
     public string Role => User.Role;
     public string Sub => ReportCount > 0 ? $"{User.Email} · {ReportCount} reports" : User.Email;
     public string StatusText => User.IsBlocked ? "Blocked" : "Active";
@@ -135,7 +141,8 @@ public class BarItem
     public string Label { get; set; } = "";
     public string ValueText { get; set; } = "";
     public double Fraction { get; set; }
-    public double BarWidth => Math.Max(4, Fraction * 220);
+    public double MaxWidth { get; set; } = 220;
+    public double BarWidth => Math.Max(4, Fraction * MaxWidth);
     public Color BarColor { get; set; } = Color.FromArgb("#0E7C66");
 }
 
@@ -144,6 +151,36 @@ public class TopWorkerItem
     public int Rank { get; set; }
     public string Name { get; set; } = "";
     public string Initials { get; set; } = "";
+    public string Photo { get; set; } = "";
     public string Sub { get; set; } = "";
     public string EarnedText { get; set; } = "";
+}
+
+public class ChatThreadItem
+{
+    public int TransactionId { get; set; }
+    public string OtherName { get; set; } = "";
+    public string OtherInitials { get; set; } = "";
+    public string OtherPhoto { get; set; } = "";
+    public string GigTitle { get; set; } = "";
+    public string LastText { get; set; } = "";
+    public DateTime LastAt { get; set; }
+    public int Unread { get; set; }
+    public string Preview => string.IsNullOrEmpty(LastText) ? "Say hello to start the conversation" : LastText;
+    public string WhenText => LastAt == default ? "" : LastAt.Date == DateTime.Today ? LastAt.ToString("h:mm tt") : LastAt.ToString("MMM d");
+    public bool HasUnread => Unread > 0;
+    public string UnreadText => Unread > 9 ? "9+" : Unread.ToString();
+}
+
+public class MessageItem
+{
+    public string Text { get; set; } = "";
+    public bool IsMine { get; set; }
+    public DateTime At { get; set; }
+    public string TimeText => At.Date == DateTime.Today ? At.ToString("h:mm tt") : At.ToString("MMM d · h:mm tt");
+    public LayoutOptions Align => IsMine ? LayoutOptions.End : LayoutOptions.Start;
+    public Color Bubble => Color.FromArgb(IsMine ? "#0E7C66" : "#FFFFFF");
+    public Color Ink => IsMine ? Colors.White : Color.FromArgb("#1B2421");
+    public Color SubInk => Color.FromArgb(IsMine ? "#C9EFE5" : "#8C9693");
+    public Thickness Gap => IsMine ? new Thickness(56, 3, 12, 3) : new Thickness(12, 3, 56, 3);
 }

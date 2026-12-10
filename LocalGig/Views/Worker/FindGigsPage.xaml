@@ -21,7 +21,7 @@
             <Border Grid.Row="1" Grid.ColumnSpan="2" BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,0" HeightRequest="46" Margin="0,14,0,0">
                 <Grid ColumnDefinitions="Auto,*">
                     <Image Source="ic_search.png" WidthRequest="18" HeightRequest="18" Opacity="0.6" />
-                    <Entry Grid.Column="1" x:Name="SearchEntry" Placeholder="Search gigs (e.g. plumbing, tutor)" ReturnType="Search" Completed="OnSearch" Margin="8,0,0,0" />
+                    <Entry Grid.Column="1" x:Name="SearchEntry" MaxLength="60" Placeholder="Search gigs (e.g. plumbing, tutor)" ReturnType="Search" Completed="OnSearch" Margin="8,0,0,0" />
                 </Grid>
             </Border>
         </Grid>
@@ -33,9 +33,9 @@
                 <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnToggleFilters" /></Label.GestureRecognizers>
             </Label>
             <Grid x:Name="FilterBox" IsVisible="False" ColumnDefinitions="*,*,*" ColumnSpacing="8" Margin="0,8,0,0" RowDefinitions="Auto,Auto" RowSpacing="8">
-                <Border Style="{StaticResource InputBox}" HeightRequest="42"><Entry x:Name="BrgyEntry" Placeholder="Barangay" FontSize="13" /></Border>
-                <Border Grid.Column="1" Style="{StaticResource InputBox}" HeightRequest="42"><Entry x:Name="MinEntry" Placeholder="Min ₱" Keyboard="Numeric" FontSize="13" /></Border>
-                <Border Grid.Column="2" Style="{StaticResource InputBox}" HeightRequest="42"><Entry x:Name="MaxEntry" Placeholder="Max ₱" Keyboard="Numeric" FontSize="13" /></Border>
+                <Border Style="{StaticResource InputBox}" HeightRequest="42"><Entry x:Name="BrgyEntry" MaxLength="40" Placeholder="Barangay" FontSize="13" /></Border>
+                <Border Grid.Column="1" Style="{StaticResource InputBox}" HeightRequest="42"><Entry x:Name="MinEntry" MaxLength="9" Placeholder="Min ₱" Keyboard="Numeric" FontSize="13" /></Border>
+                <Border Grid.Column="2" Style="{StaticResource InputBox}" HeightRequest="42"><Entry x:Name="MaxEntry" MaxLength="9" Placeholder="Max ₱" Keyboard="Numeric" FontSize="13" /></Border>
                 <Button Grid.Row="1" Grid.ColumnSpan="2" Text="Apply filters" Style="{StaticResource SmallButton}" Clicked="OnSearch" />
                 <Button Grid.Row="1" Grid.Column="2" Text="Clear" Style="{StaticResource SmallOutlineButton}" Clicked="OnClear" />
             </Grid>

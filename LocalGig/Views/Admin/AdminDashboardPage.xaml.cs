@@ -50,6 +50,6 @@ public partial class AdminDashboardPage : BasePage
     async void OnReports(object? sender, EventArgs e) => await Shell.Current.GoToAsync("//admin/reports");
     async void OnLogout(object? sender, TappedEventArgs e)
     {
-        if (await DisplayAlert("Log out?", "You can sign in again any time.", "Log Out", "Cancel")) await AppShell.LogoutAsync();
+        if (await DisplayAlertAsync("Log out?", "You can sign in again any time.", "Log Out", "Cancel")) await AppShell.LogoutAsync();
     }
 }

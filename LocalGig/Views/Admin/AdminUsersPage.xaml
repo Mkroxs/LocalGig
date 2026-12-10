@@ -4,12 +4,19 @@
             xmlns:v="clr-namespace:LocalGig.Views"
             xmlns:c="clr-namespace:LocalGig.Controls"
             x:Class="LocalGig.Views.Admin.AdminUsersPage"
-            Title="Manage Users">
+            Title="Manage Users"
+            Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout x:Name="PageHeader" Padding="20,24,20,4" Spacing="2">
+            <Label Text="Users" Style="{StaticResource PageTitle}" FontSize="26" />
+            <Label Text="Manage accounts and access" Style="{StaticResource Caption}" FontSize="13" />
+        </VerticalStackLayout>
+        <ContentView Grid.Row="1">
     <Grid RowDefinitions="Auto,Auto,*">
         <Border Style="{StaticResource InputBox}" Margin="16,12,16,0">
             <Grid ColumnDefinitions="Auto,*">
                 <Image Source="ic_search.png" WidthRequest="18" HeightRequest="18" Opacity="0.6" />
-                <Entry Grid.Column="1" x:Name="SearchEntry" Placeholder="Search name, email or role" Margin="8,0,0,0" TextChanged="OnSearch" />
+                <Entry Grid.Column="1" x:Name="SearchEntry" MaxLength="60" Placeholder="Search name, email or role" Margin="8,0,0,0" TextChanged="OnSearch" />
             </Grid>
         </Border>
         <c:ChipGroup Grid.Row="1" x:Name="RoleChips" Items="All|Client|Worker|Admin" Padding="16,10" SelectionChanged="OnRole" />
@@ -19,7 +26,7 @@
                 <DataTemplate>
                     <Border Style="{StaticResource Card}" Padding="12">
                         <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="12">
-                            <c:Avatar Initials="{Binding Initials}" Size="44" />
+                            <c:Avatar Initials="{Binding Initials}" Photo="{Binding Photo}" Size="44" />
                             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
                                 <Label Text="{Binding Name}" FontFamily="InterBold" />
                                 <Label Text="{Binding Sub}" Style="{StaticResource Caption}" LineBreakMode="TailTruncation" />
@@ -39,5 +46,7 @@
                 <Label Text="No users found." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" Margin="0,40" />
             </CollectionView.EmptyView>
         </CollectionView>
+    </Grid>
+        </ContentView>
     </Grid>
 </v:BasePage>

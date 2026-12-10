@@ -20,7 +20,7 @@ public partial class WalletPage : BasePage
     async void OnCashIn(object? sender, EventArgs e) => await Busy(async () =>
     {
         var amount = ParseMoney(AmountEntry.Text) ?? 0;
-        if (amount > 0 && !await DisplayAlert("GCash (simulated)", $"Add {Fmt.Peso(amount)} to your Local Gig wallet?", "Confirm", "Cancel")) return;
+        if (amount > 0 && !await DisplayAlertAsync("Cash in via GCash", $"Add {Fmt.Peso(amount)} to your Local Gig wallet?", "Confirm", "Cancel")) return;
         if (!await Ok(await Wallet.CashInAsync(Me.UserId, amount))) return;
         AmountEntry.Text = "";
         Toast($"Cash in successful · {Fmt.Peso(amount)} added");

@@ -54,7 +54,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="🔒 The debit, the worker's credit, the fee and the status change are saved together in one database transaction. If any step fails, nothing is saved." Style="{StaticResource Caption}" />
+            <Label Text="🔒 Payments are processed safely. If anything goes wrong, no money is moved." Style="{StaticResource Caption}" />
             <Button x:Name="PayButton" Text="Pay Now" Clicked="OnPay" />
         </VerticalStackLayout>
     </ScrollView>

@@ -28,7 +28,7 @@ public partial class MyGigsPage : BasePage
     async void OnDelete(object? sender, EventArgs e) => await Busy(async () =>
     {
         if (((Button)sender!).CommandParameter is not GigItem g) return;
-        if (!await DisplayAlert("Delete gig?", $"\"{g.Title}\" and its {g.ApplicantText} will be deleted.", "Delete", "Cancel")) return;
+        if (!await DisplayAlertAsync("Delete gig?", $"\"{g.Title}\" and its {g.ApplicantText} will be deleted.", "Delete", "Cancel")) return;
         if (await Ok(await Gigs.DeleteGigAsync(g.GigId, Me.UserId))) { Toast("Gig deleted"); await LoadAsync(); }
     });
 }

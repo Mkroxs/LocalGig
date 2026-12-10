@@ -11,7 +11,7 @@ public partial class WorkerProfilePage : BasePage
     {
         base.OnAppearing();
         _profile = await Gigs.GetProfileAsync(Me.UserId);
-        Av.Initials = Me.Initials; NameLabel.Text = Me.FullName;
+        Av.Initials = Me.Initials; Av.Photo = Me.PhotoPath; NameLabel.Text = Me.FullName;
         var r = await Gigs.GetRatingAsync(Me.UserId);
         RatingLabel.Text = r > 0 ? $"★ {r:0.0} · {await Gigs.GetReviewCountAsync(Me.UserId)} reviews" : "No reviews yet";
         SkillsEntry.Text = _profile.Skills.Replace(",", ", ");

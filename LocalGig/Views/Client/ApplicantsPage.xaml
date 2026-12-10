@@ -21,7 +21,7 @@
                 <Border Style="{StaticResource Card}" Padding="14">
                     <VerticalStackLayout Spacing="10">
                         <Grid ColumnDefinitions="48,*,Auto" ColumnSpacing="12">
-                            <c:Avatar Initials="{Binding WorkerInitials}" Size="48" Fill="{StaticResource WorkerBlue}" />
+                            <c:Avatar Initials="{Binding WorkerInitials}" Photo="{Binding WorkerPhoto}" Size="48" Fill="{StaticResource WorkerBlue}" />
                             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                                 <Label Text="{Binding WorkerName}" Style="{StaticResource CardTitle}" />
                                 <Label Text="{Binding WorkerLine}" Style="{StaticResource Caption}" TextColor="#B45309" />

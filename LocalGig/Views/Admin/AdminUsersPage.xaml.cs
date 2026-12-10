@@ -17,7 +17,7 @@ public partial class AdminUsersPage : BasePage
         var reports = await Admin.GetReportsForAsync(u.User.UserId);
         var body = $"{u.User.Email}\n{u.User.Phone} · Brgy. {u.User.Barangay}\nJoined {Fmt.Day(u.User.CreatedAt)}\n\n"
                  + (reports.Count == 0 ? "No reports." : $"Reports ({reports.Count}):\n" + string.Join("\n", reports.Select(r => $"• {r.Reason} ({Fmt.Day(r.At)})")));
-        await DisplayAlert(u.Name, body, "Close");
+        await DisplayAlertAsync(u.Name, body, "Close");
     }
 
     async void OnBlock(object? sender, EventArgs e) => await Busy(async () =>
@@ -25,7 +25,7 @@ public partial class AdminUsersPage : BasePage
         if (((Button)sender!).CommandParameter is not UserItem u) return;
         var block = !u.User.IsBlocked;
         var msg = block ? $"{u.Name} won't be able to sign in until unblocked." : $"{u.Name} will be able to sign in again.";
-        if (!await DisplayAlert(block ? "Block user?" : "Unblock user?", msg, block ? "Block" : "Unblock", "Cancel")) return;
+        if (!await DisplayAlertAsync(block ? "Block user?" : "Unblock user?", msg, block ? "Block" : "Unblock", "Cancel")) return;
         if (!await Ok(await Admin.SetBlockedAsync(u.User.UserId, block))) return;
         Toast(block ? $"{u.Name} blocked" : $"{u.Name} unblocked");
         await LoadAsync();

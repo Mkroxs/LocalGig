@@ -4,7 +4,14 @@
             xmlns:v="clr-namespace:LocalGig.Views"
             xmlns:c="clr-namespace:LocalGig.Controls"
             x:Class="LocalGig.Views.Worker.MyJobsPage"
-            Title="My Jobs">
+            Title="My Jobs"
+            Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout x:Name="PageHeader" Padding="20,24,20,4" Spacing="2">
+            <Label Text="My Jobs" Style="{StaticResource PageTitle}" FontSize="26" />
+            <Label Text="Work you were hired for" Style="{StaticResource Caption}" FontSize="13" />
+        </VerticalStackLayout>
+        <ContentView Grid.Row="1">
     <Grid RowDefinitions="Auto,*">
         <c:ChipGroup x:Name="Filter" Items="Active|Completed|Cancelled" Padding="16,12" SelectionChanged="OnFilter" />
         <RefreshView Grid.Row="1" x:Name="Refresher" Refreshing="OnRefresh">
@@ -41,5 +48,7 @@
                 <CollectionView.Footer><BoxView HeightRequest="16" Color="Transparent" /></CollectionView.Footer>
             </CollectionView>
         </RefreshView>
+    </Grid>
+        </ContentView>
     </Grid>
 </v:BasePage>

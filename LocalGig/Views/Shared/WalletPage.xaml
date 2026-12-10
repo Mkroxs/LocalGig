@@ -24,7 +24,7 @@
                 <Border Style="{StaticResource Card}" Margin="16,16,16,0">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="Cash In" Style="{StaticResource Section}" />
-                        <Label Text="Top up from GCash (simulated for this prototype)." Style="{StaticResource Caption}" />
+                        <Label Text="Top up instantly from your GCash account." Style="{StaticResource Caption}" />
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                             <Button Text="₱500" Style="{StaticResource SmallOutlineButton}" Clicked="OnQuick" CommandParameter="500" />
                             <Button Grid.Column="1" Text="₱1,000" Style="{StaticResource SmallOutlineButton}" Clicked="OnQuick" CommandParameter="1000" />
@@ -33,7 +33,7 @@
                         <Border Style="{StaticResource InputBox}">
                             <Grid ColumnDefinitions="Auto,*">
                                 <Label Text="₱" FontFamily="InterBold" FontSize="16" VerticalOptions="Center" Margin="0,0,4,0" />
-                                <Entry Grid.Column="1" x:Name="AmountEntry" Placeholder="Other amount (₱100 – ₱50,000)" Keyboard="Numeric" FontFamily="InterBold" />
+                                <Entry Grid.Column="1" x:Name="AmountEntry" MaxLength="9" Placeholder="Other amount (₱100 – ₱50,000)" Keyboard="Numeric" FontFamily="InterBold" />
                             </Grid>
                         </Border>
                         <Button Text="Cash In" Clicked="OnCashIn" />
@@ -52,8 +52,7 @@
                             <DataTemplate>
                                 <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12" Padding="0,10">
                                     <Border BackgroundColor="{Binding IsIn, Converter={StaticResource InOutBg}}" StrokeThickness="0" StrokeShape="Ellipse" WidthRequest="40" HeightRequest="40">
-                                        <Label Text="{Binding Entry.Type}" FontSize="8" FontFamily="InterBold" HorizontalOptions="Center" VerticalOptions="Center"
-                                               TextColor="{Binding IsIn, Converter={StaticResource InOutColor}}" />
+                                        <Image Source="{Binding IsIn, Converter={StaticResource InOutIcon}}" WidthRequest="20" HeightRequest="20" />
                                     </Border>
                                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                                         <Label Text="{Binding Description}" FontFamily="InterBold" FontSize="14" LineBreakMode="TailTruncation" />

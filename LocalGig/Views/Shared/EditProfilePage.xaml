@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Shared.EditProfilePage"
+            Title="Edit Profile"
+            Shell.TabBarIsVisible="False">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,20,16,24">
+                <Grid HorizontalOptions="Center" WidthRequest="96" HeightRequest="96">
+                    <c:Avatar x:Name="Av" Size="96" HorizontalOptions="Center" />
+                    <Border BackgroundColor="{StaticResource Primary}" Stroke="White" StrokeThickness="3" StrokeShape="Ellipse"
+                            WidthRequest="34" HeightRequest="34" HorizontalOptions="End" VerticalOptions="End">
+                        <Image Source="ic_m_camera.png" WidthRequest="16" HeightRequest="16" />
+                    </Border>
+                    <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnPhoto" /></Grid.GestureRecognizers>
+                </Grid>
+                <Label Text="Change photo" FontFamily="InterBold" FontSize="14" TextColor="{StaticResource Primary}" HorizontalOptions="Center" Margin="0,10,0,0">
+                    <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnPhoto" /></Label.GestureRecognizers>
+                </Label>
+                <Label x:Name="HeaderName" FontFamily="InterBold" FontSize="17" HorizontalOptions="Center" Margin="0,6,0,0" />
+                <Label Text="Changes show on your profile and on gigs you post or apply to." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" Margin="24,4,24,8" />
+
+                <Label Text="Full name" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBox}"><Entry x:Name="NameEntry" MaxLength="60" Placeholder="Juan Dela Cruz" TextChanged="OnChanged" /></Border>
+
+                <Label Text="Mobile number" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBox}"><Entry x:Name="PhoneEntry" MaxLength="16" Keyboard="Telephone" Placeholder="0917 123 4567" TextChanged="OnChanged" /></Border>
+
+                <Label Text="Barangay" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBox}"><Entry x:Name="BrgyEntry" MaxLength="40" Placeholder="San Isidro" TextChanged="OnChanged" /></Border>
+
+                <Label Text="Email" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBox}" BackgroundColor="{StaticResource Muted}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label x:Name="EmailLabel" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                        <Image Grid.Column="1" Source="ic_m_lock.png" WidthRequest="16" HeightRequest="16" Opacity="0.6" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+                <Label Text="Your email is used to sign in and can't be changed." Style="{StaticResource Caption}" Margin="2,6,0,0" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="1" BackgroundColor="{StaticResource Surface}" StrokeThickness="0" Padding="16,12,16,16">
+            <Border.Shadow><Shadow Brush="#102820" Opacity="0.08" Radius="12" Offset="0,-2" /></Border.Shadow>
+            <Button x:Name="SaveButton" Text="Save Changes" Clicked="OnSave" IsEnabled="False" />
+        </Border>
+    </Grid>
+</v:BasePage>

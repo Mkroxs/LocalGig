@@ -54,7 +54,7 @@ public partial class PayPage : BasePage, IQueryAttributable
         var question = _method == PayMethod.Cash
             ? $"Confirm you handed {_t.AmountText} in cash to {_t.WorkerName}? The job completes when they confirm receiving it."
             : $"Pay {_t.AmountText} to {_t.WorkerName} from your wallet?";
-        if (!await DisplayAlert("Confirm payment", question, "Confirm", "Cancel")) return;
+        if (!await DisplayAlertAsync("Confirm payment", question, "Confirm", "Cancel")) return;
 
         var error = await Tx.ConfirmAndPayAsync(_id, Me.UserId, _method);
         if (!await Ok(error, "Payment failed")) { await LoadAsync(); return; }

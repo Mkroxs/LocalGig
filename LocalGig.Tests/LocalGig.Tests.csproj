@@ -10,5 +10,6 @@
     <Compile Include="../LocalGig/Models/*.cs;../LocalGig/Data/*.cs;../LocalGig/Services/*.cs" Exclude="../LocalGig/Services/ServiceHelper.cs" />
     <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
     <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
   </ItemGroup>
 </Project>

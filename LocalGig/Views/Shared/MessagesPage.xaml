@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<v:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:v="clr-namespace:LocalGig.Views"
+            xmlns:c="clr-namespace:LocalGig.Controls"
+            x:Class="LocalGig.Views.Shared.MessagesPage"
+            Title="Messages">
+    <CollectionView x:Name="List" Margin="16,0" SelectionMode="None">
+        <CollectionView.Header><BoxView HeightRequest="12" Color="Transparent" /></CollectionView.Header>
+        <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="10" /></CollectionView.ItemsLayout>
+        <CollectionView.ItemTemplate>
+            <DataTemplate>
+                <Border Style="{StaticResource Card}" Padding="14">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnOpen" CommandParameter="{Binding TransactionId}" /></Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="48,*,Auto" ColumnSpacing="12">
+                        <c:Avatar Size="48" Initials="{Binding OtherInitials}" Photo="{Binding OtherPhoto}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding OtherName}" FontFamily="InterBold" FontSize="15" />
+                            <Label Text="{Binding GigTitle}" FontSize="12" TextColor="{StaticResource Primary}" LineBreakMode="TailTruncation" />
+                            <Label Text="{Binding Preview}" FontSize="13" TextColor="{StaticResource TextSecondary}" LineBreakMode="TailTruncation" MaxLines="1" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="8" VerticalOptions="Center">
+                            <Label Text="{Binding WhenText}" Style="{StaticResource Caption}" FontSize="11" HorizontalOptions="End" />
+                            <Border BackgroundColor="{StaticResource Primary}" StrokeThickness="0" StrokeShape="RoundRectangle 10" MinimumWidthRequest="20" HeightRequest="20" Padding="6,0" HorizontalOptions="End" IsVisible="{Binding HasUnread}">
+                                <Label Text="{Binding UnreadText}" TextColor="White" FontFamily="InterBold" FontSize="11" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+        <CollectionView.EmptyView>
+            <VerticalStackLayout Spacing="8" Margin="0,80,0,0" HorizontalOptions="Center">
+                <Border WidthRequest="72" HeightRequest="72" StrokeThickness="0" StrokeShape="Ellipse" BackgroundColor="{StaticResource Muted}" HorizontalOptions="Center">
+                    <Image Source="ic_empty_chat.png" WidthRequest="32" HeightRequest="32" />
+                </Border>
+                <Label Text="No conversations yet" FontFamily="InterBold" FontSize="16" HorizontalOptions="Center" Margin="0,8,0,0" />
+                <Label Text="You can chat once a worker is hired for a gig." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" WidthRequest="260" />
+            </VerticalStackLayout>
+        </CollectionView.EmptyView>
+        <CollectionView.Footer><BoxView HeightRequest="16" Color="Transparent" /></CollectionView.Footer>
+    </CollectionView>
+</v:BasePage>

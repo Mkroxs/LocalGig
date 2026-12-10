@@ -58,10 +58,10 @@ public partial class MyJobsPage : BasePage
             case TxStatus.Pending:
                 error = await Tx.StartJobAsync(id, Me.UserId); if (error is null) Toast("Job started · status is now Ongoing"); break;
             case TxStatus.Ongoing:
-                if (!await DisplayAlert("Mark as done?", "The client will be asked to confirm the work and pay.", "Mark as Done", "Cancel")) return;
+                if (!await DisplayAlertAsync("Mark as done?", "The client will be asked to confirm the work and pay.", "Mark as Done", "Cancel")) return;
                 error = await Tx.MarkDoneAsync(id, Me.UserId); if (error is null) Toast("Sent to the client for confirmation"); break;
             default:
-                if (!await DisplayAlert("Cash received?", $"Confirm you received {r.Item.AmountText} in cash. The 5% fee ({Fmt.Peso(r.Item.Tx.ServiceFee)}) is taken from your wallet.", "Confirm", "Cancel")) return;
+                if (!await DisplayAlertAsync("Cash received?", $"Confirm you received {r.Item.AmountText} in cash. The 5% fee ({Fmt.Peso(r.Item.Tx.ServiceFee)}) is taken from your wallet.", "Confirm", "Cancel")) return;
                 error = await Tx.ConfirmCashReceivedAsync(id, Me.UserId); if (error is null) Toast("Payment completed"); break;
         }
         if (await Ok(error)) await LoadAsync();

@@ -1,5 +1,7 @@
 using Android.App;
 using Android.Content.PM;
+using Android.OS;
+using AndroidX.Core.View;
 
 namespace LocalGig;
 
@@ -8,4 +10,15 @@ namespace LocalGig;
     ScreenOrientation = ScreenOrientation.Portrait)]
 public class MainActivity : MauiAppCompatActivity
 {
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+        if (Window is { } window)
+        {
+#pragma warning disable CA1422
+            window.SetStatusBarColor(Android.Graphics.Color.White);
+#pragma warning restore CA1422
+            if (WindowCompat.GetInsetsController(window, window.DecorView) is { } insets) insets.AppearanceLightStatusBars = true;
+        }
+    }
 }

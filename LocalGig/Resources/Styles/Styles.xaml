@@ -28,6 +28,13 @@
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
     </Style>
+    <Style x:Key="GroupLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="InterBold" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="CharacterSpacing" Value="1" />
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="Margin" Value="20,22,20,8" />
+    </Style>
     <Style x:Key="FieldLabel" TargetType="Label">
         <Setter Property="FontFamily" Value="InterBold" />
         <Setter Property="FontSize" Value="12" />
@@ -58,12 +65,12 @@
 
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="Stroke" Value="{StaticResource Line}" />
+        <Setter Property="Stroke" Value="#ECEFEE" />
         <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
         <Setter Property="Padding" Value="14" />
         <Setter Property="Shadow">
-            <Shadow Brush="#102820" Opacity="0.08" Radius="12" Offset="0,4" />
+            <Shadow Brush="#102820" Opacity="0.06" Radius="16" Offset="0,6" />
         </Setter>
     </Style>
     <Style x:Key="Header" TargetType="Grid">

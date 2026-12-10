@@ -30,6 +30,7 @@ public partial class RegisterPage : BasePage
         ErrorLabel.IsVisible = false;
         var (user, error) = await Auth.RegisterAsync(NameEntry.Text ?? "", EmailEntry.Text ?? "", PhoneEntry.Text ?? "", BrgyEntry.Text ?? "", PasswordEntry.Text ?? "", _role);
         if (user is null) { ErrorLabel.Text = error; ErrorLabel.IsVisible = true; return; }
+        HideKeyboard();
         Toast($"Account created. Welcome, {user.FullName.Split(' ')[0]}!");
         await AppShell.GoHomeAsync(user);
         if (user.Role == Roles.Worker) await Shell.Current.GoToAsync("workerprofile");

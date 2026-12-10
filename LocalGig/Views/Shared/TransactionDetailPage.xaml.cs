@@ -23,8 +23,8 @@ public partial class TransactionDetailPage : BasePage, IQueryAttributable
         var t = _t; var x = t.Tx;
         RefLabel.Text = t.ReferenceNo; Pill.Text = t.Status;
         GigLabel.Text = t.GigTitle; ScheduleLabel.Text = t.ScheduleText; CreatedLabel.Text = t.CreatedText;
-        ClientName.Text = t.ClientName; ClientAv.Initials = Initials(t.ClientName);
-        WorkerName.Text = t.WorkerName; WorkerAv.Initials = Initials(t.WorkerName);
+        ClientName.Text = t.ClientName; ClientAv.Initials = Initials(t.ClientName); ClientAv.Photo = t.ClientPhoto;
+        WorkerName.Text = t.WorkerName; WorkerAv.Initials = Initials(t.WorkerName); WorkerAv.Photo = t.WorkerPhoto;
         AmountLabel.Text = t.AmountText; FeeLabel.Text = t.FeeText; NetLabel.Text = t.NetText; MethodLabel.Text = t.MethodText;
         RefundRow.IsVisible = x.RefundedAmount > 0; RefundLabel.Text = Fmt.Peso(x.RefundedAmount);
         DisputeBanner.IsVisible = t.IsDisputed; DisputeLabel.Text = x.DisputeNote;
@@ -33,8 +33,60 @@ public partial class TransactionDetailPage : BasePage, IQueryAttributable
         BuildInfo(t);
         BuildActions(t);
         BindableLayout.SetItemsSource(Timeline, await Tx.GetLogsAsync(_id));
+        _ = ShowLocationAsync(x);
     }
 
+    // job location
+    Gig? _gig;
+    Location? _here;
+    bool _askedLocation;
+
+    async Task ShowLocationAsync(GigTransaction x)
+    {
+        try { _gig = await Gigs.GetGigAsync(x.GigId); } catch { return; }
+        var show = _gig is not null && _gig.Location != "Online" && x.Status is not (TxStatus.Completed or TxStatus.Cancelled);
+        LocationCard.IsVisible = show;
+        if (!show) return;
+        AddressLabel.Text = $"{_gig!.Location}, General Santos City";
+        DistanceLabel.IsVisible = false;
+        if (_gig.Latitude == 0) return;
+
+        if (!_askedLocation)
+        {
+            _askedLocation = true;
+            try
+            {
+                if (await Permissions.RequestAsync<Permissions.LocationWhenInUse>() == PermissionStatus.Granted)
+                    _here = await Geolocation.Default.GetLocationAsync(new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(8))) ?? await Geolocation.Default.GetLastKnownLocationAsync();
+            }
+            catch { _here = null; }
+        }
+        var km = _here is null ? -1 : Places.DistanceKm(_here.Latitude, _here.Longitude, _gig.Latitude, _gig.Longitude);
+        DistanceLabel.IsVisible = km is >= 0 and < 60;
+        DistanceLabel.Text = $"{km:0.0} km from you · about {Math.Max(2, (int)Math.Round(km * 1.3 / 25 * 60))} min by motorcycle";
+    }
+
+    Task OpenMapsAsync(bool directions)
+    {
+        var opts = new MapLaunchOptions { Name = _gig!.Title, NavigationMode = directions ? NavigationMode.Driving : NavigationMode.None };
+        return _gig.Latitude != 0
+            ? Microsoft.Maui.ApplicationModel.Map.Default.OpenAsync(_gig.Latitude, _gig.Longitude, opts)
+            : Microsoft.Maui.ApplicationModel.Map.Default.OpenAsync(new Placemark { Thoroughfare = _gig.Location, Locality = "General Santos City", AdminArea = "South Cotabato", CountryName = "Philippines" }, opts);
+    }
+
+    async void OnViewMap(object? sender, EventArgs e)
+    {
+        if (_gig is null) return;
+        try { await OpenMapsAsync(false); } catch { await Ok("Install Google Maps to view the location."); }
+    }
+
+    async void OnDirections(object? sender, EventArgs e)
+    {
+        if (_gig is null) return;
+        try { await OpenMapsAsync(true); } catch { await Ok("Install Google Maps to get turn-by-turn directions."); }
+    }
+
+    // status steps
     void DrawSteps(string status)
     {
         Steps.Children.Clear();
@@ -76,6 +128,7 @@ public partial class TransactionDetailPage : BasePage, IQueryAttributable
         InfoBanner.IsVisible = info is not null; InfoLabel.Text = info;
     }
 
+    // actions
     Button Btn(string text, string style, Func<Task> action)
     {
         var b = new Button { Text = text };
@@ -93,6 +146,7 @@ public partial class TransactionDetailPage : BasePage, IQueryAttributable
 
         if (me.Role == Roles.Admin)
         {
+            if (open && x.IsDisputed) Btn("Close dispute (keep the job)", "OutlineButton", CloseDisputeAsync);
             if (open) Btn("Force cancel & refund client", "DangerButton", () => CancelAsync(asAdmin: true));
         }
         else if (me.UserId == x.ClientId)
@@ -102,7 +156,7 @@ public partial class TransactionDetailPage : BasePage, IQueryAttributable
             if (x.Status is TxStatus.Pending or TxStatus.Ongoing && !x.IsPaid)
                 Btn("Pay in advance (Wallet)", "OutlineButton", PayAdvanceAsync);
             if (open && !x.IsDisputed) Btn("Report a problem", "OutlineButton", DisputeAsync);
-            if (open && !x.CashConfirmedByClient) Btn("Cancel booking", "DangerOutlineButton", () => CancelAsync(false));
+            if (open && x.Status != TxStatus.ForConfirmation && !x.CashConfirmedByClient) Btn("Cancel booking", "DangerOutlineButton", () => CancelAsync(false));
         }
         else if (me.UserId == x.WorkerId)
         {
@@ -111,6 +165,8 @@ public partial class TransactionDetailPage : BasePage, IQueryAttributable
             if (x.Status == TxStatus.ForConfirmation && x.CashConfirmedByClient) Btn("Confirm Cash Received", "SuccessButton", () => Run(Tx.ConfirmCashReceivedAsync(_id, me.UserId), "Payment completed"));
             if (x.Status is TxStatus.Pending or TxStatus.Ongoing) Btn("Cancel job", "DangerOutlineButton", () => CancelAsync(false));
         }
+        if (x.Status != TxStatus.Cancelled && (me.UserId == x.ClientId || me.UserId == x.WorkerId))
+            Btn($"Message {(me.UserId == x.ClientId ? t.WorkerName : t.ClientName).Split(' ')[0]}", "OutlineButton", () => Shell.Current.GoToAsync($"chat?id={_id}")).ImageSource = "ic_m_chat.png";
         if (x.Status == TxStatus.Completed) Btn("View Receipt", "OutlineButton", () => Shell.Current.GoToAsync($"receipt?id={_id}"));
     }
 
@@ -124,8 +180,15 @@ public partial class TransactionDetailPage : BasePage, IQueryAttributable
     async Task PayAdvanceAsync()
     {
         var bal = await Wallet.GetBalanceAsync(Me.UserId);
-        if (!await DisplayAlert("Pay in advance?", $"{_t!.AmountText} will be taken from your wallet (balance {Fmt.Peso(bal)}) and held until the job is done. If the booking is cancelled, it is refunded.", "Pay", "Cancel")) return;
+        if (!await DisplayAlertAsync("Pay in advance?", $"{_t!.AmountText} will be taken from your wallet (balance {Fmt.Peso(bal)}) and held until the job is done. If the booking is cancelled, it is refunded.", "Pay", "Cancel")) return;
         await Run(Tx.PayInAdvanceAsync(_id, Me.UserId), "Paid · money is held");
+    }
+
+    async Task CloseDisputeAsync()
+    {
+        var note = await DisplayPromptAsync("Close dispute", "Note for the client and worker:", "Close dispute", "Back", maxLength: 200);
+        if (note is null) return;
+        await Run(Tx.CloseDisputeAsync(_id, note), "Dispute closed");
     }
 
     async Task DisputeAsync()

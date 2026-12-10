@@ -20,7 +20,7 @@ public partial class AdminGigsPage : BasePage
     async void OnRemove(object? sender, EventArgs e) => await Busy(async () =>
     {
         if (((Button)sender!).CommandParameter is not GigItem g) return;
-        if (!await DisplayAlert("Remove gig?", $"\"{g.Title}\" will be hidden from workers and the client will be notified.", "Remove", "Cancel")) return;
+        if (!await DisplayAlertAsync("Remove gig?", $"\"{g.Title}\" will be hidden from workers and the client will be notified.", "Remove", "Cancel")) return;
         if (!await Ok(await Admin.RemoveGigAsync(g.GigId))) return;
         Toast("Gig removed");
         await LoadAsync();
@@ -48,7 +48,7 @@ public partial class AdminGigsPage : BasePage
     async void OnDeleteCategory(object? sender, EventArgs e) => await Busy(async () =>
     {
         if (((Button)sender!).CommandParameter is not CategoryItem c) return;
-        if (!await DisplayAlert("Delete category?", $"Delete \"{c.Name}\"?", "Delete", "Cancel")) return;
+        if (!await DisplayAlertAsync("Delete category?", $"Delete \"{c.Name}\"?", "Delete", "Cancel")) return;
         if (!await Ok(await Admin.DeleteCategoryAsync(c.Category.CategoryId))) return;
         Toast("Category deleted");
         await LoadAsync();

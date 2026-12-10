@@ -4,7 +4,14 @@
             xmlns:v="clr-namespace:LocalGig.Views"
             xmlns:c="clr-namespace:LocalGig.Controls"
             x:Class="LocalGig.Views.Worker.MyApplicationsPage"
-            Title="My Applications">
+            Title="My Applications"
+            Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout x:Name="PageHeader" Padding="20,24,20,4" Spacing="2">
+            <Label Text="Applications" Style="{StaticResource PageTitle}" FontSize="26" />
+            <Label Text="Gigs you applied to" Style="{StaticResource Caption}" FontSize="13" />
+        </VerticalStackLayout>
+        <ContentView Grid.Row="1">
     <Grid RowDefinitions="Auto,*">
         <c:ChipGroup x:Name="Filter" Items="All|Pending|Accepted|Rejected" Padding="16,12" SelectionChanged="OnFilter" />
         <RefreshView Grid.Row="1" x:Name="Refresher" Refreshing="OnRefresh">
@@ -30,5 +37,7 @@
                 </CollectionView.EmptyView>
             </CollectionView>
         </RefreshView>
+    </Grid>
+        </ContentView>
     </Grid>
 </v:BasePage>

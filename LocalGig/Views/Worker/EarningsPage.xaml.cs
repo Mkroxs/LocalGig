@@ -32,7 +32,7 @@ public partial class EarningsPage : BasePage
 
     async void OnCashIn(object? sender, EventArgs e) => await Busy(async () =>
     {
-        var text = await DisplayPromptAsync("Cash in (GCash · simulated)", "Amount to add (₱100 – ₱50,000)", "Cash In", "Cancel", "e.g. 500", keyboard: Keyboard.Numeric);
+        var text = await DisplayPromptAsync("Cash in via GCash", "Amount to add (₱100 – ₱50,000)", "Cash In", "Cancel", "e.g. 500", keyboard: Keyboard.Numeric);
         if (text is null) return;
         if (!await Ok(await Wallet.CashInAsync(Me.UserId, ParseMoney(text) ?? 0))) return;
         Toast("Cash in successful");

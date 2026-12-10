@@ -13,7 +13,7 @@ public class WalletService(AppDatabase database)
         return (await db.FindAsync<Wallet>(userId))?.Balance ?? 0;
     }
 
-    public async Task<string?> CashInAsync(int userId, decimal amount, string source = "GCash (simulated)")
+    public async Task<string?> CashInAsync(int userId, decimal amount, string source = "GCash")
     {
         if (amount < MinCashIn) return $"Minimum cash in is {Fmt.Peso(MinCashIn)}.";
         if (amount > MaxCashIn) return $"Maximum cash in is {Fmt.Peso(MaxCashIn)}.";
@@ -23,7 +23,8 @@ public class WalletService(AppDatabase database)
             w.Balance += amount;
             c.InsertOrReplace(w);
             c.Insert(new WalletEntry { UserId = userId, Amount = amount, Type = "CashIn", Description = $"Cash in · {source}" });
-            c.Insert(new Notification { UserId = userId, Title = "Cash in successful", Body = $"{Fmt.Peso(amount)} was added to your wallet." });
+            var role = c.Find<User>(userId)?.Role;
+            c.Insert(new Notification { UserId = userId, Title = "Cash in successful", Body = $"{Fmt.Peso(amount)} was added to your wallet.", Link = role == Roles.Client ? "//client/wallet" : role == Roles.Worker ? "//worker/earnings" : null });
         });
         return null;
     }

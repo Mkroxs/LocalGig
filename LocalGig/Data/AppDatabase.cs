@@ -6,6 +6,7 @@ namespace LocalGig.Data;
 public class AppDatabase
 {
     public const string FileName = "localgig.db3";
+    public const int DataVersion = 10;
     public static string DbPath => Path.Combine(FileSystem.AppDataDirectory, FileName);
 
     private const SQLiteOpenFlags Flags = SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.SharedCache;
@@ -21,14 +22,21 @@ public class AppDatabase
         {
             if (_db is not null) return _db;
             var db = new SQLiteAsyncConnection(DbPath, Flags);
+            if (await db.ExecuteScalarAsync<int>("PRAGMA user_version") < DataVersion)
+            {
+                await db.CloseAsync();
+                foreach (var f in new[] { DbPath, DbPath + "-wal", DbPath + "-shm" }) if (File.Exists(f)) File.Delete(f);
+                db = new SQLiteAsyncConnection(DbPath, Flags);
+            }
             await db.EnableWriteAheadLoggingAsync();
             await db.ExecuteAsync("PRAGMA foreign_keys = ON;");
             await db.CreateTablesAsync(CreateFlags.None,
                 typeof(User), typeof(WorkerProfile), typeof(Category), typeof(Gig), typeof(GigApplication),
                 typeof(GigTransaction), typeof(TransactionLog), typeof(Wallet), typeof(WalletEntry));
-            await db.CreateTablesAsync(CreateFlags.None, typeof(Review), typeof(Notification), typeof(UserReport));
+            await db.CreateTablesAsync(CreateFlags.None, typeof(Review), typeof(Notification), typeof(UserReport), typeof(ChatMessage), typeof(GigMedia));
             if (await db.Table<User>().CountAsync() == 0)
                 await Seed.RunAsync(db);
+            await db.ExecuteAsync($"PRAGMA user_version = {DataVersion}");
             _db = db;
             return db;
         }

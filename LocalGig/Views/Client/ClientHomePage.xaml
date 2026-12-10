@@ -83,7 +83,7 @@
                             <DataTemplate>
                                 <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12" Padding="0,10">
                                     <Border BackgroundColor="{Binding IsIn, Converter={StaticResource InOutBg}}" StrokeThickness="0" StrokeShape="Ellipse" WidthRequest="40" HeightRequest="40">
-                                        <Image Source="ic_wallet.png" WidthRequest="18" HeightRequest="18" />
+                                        <Image Source="{Binding IsIn, Converter={StaticResource InOutIcon}}" WidthRequest="20" HeightRequest="20" />
                                     </Border>
                                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                                         <Label Text="{Binding Description}" FontFamily="InterBold" FontSize="14" LineBreakMode="TailTruncation" />

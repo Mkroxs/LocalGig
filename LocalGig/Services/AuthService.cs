@@ -35,14 +35,14 @@ public class AuthService(AppDatabase database)
         if (role is not (Roles.Client or Roles.Worker)) return (null, "Please choose Client or Worker.");
 
         var db = await database.GetAsync();
-        var mail = email.Trim();
+        var mail = email.Trim().ToLowerInvariant();
         if (await db.Table<User>().Where(u => u.Email == mail).CountAsync() > 0)
             return (null, "An account with this email already exists.");
 
         var salt = NewSalt();
         var user = new User
         {
-            FullName = fullName.Trim(), Email = email.Trim(), Phone = phone.Trim(), Barangay = barangay.Trim(),
+            FullName = fullName.Trim(), Email = mail, Phone = phone.Trim(), Barangay = barangay.Trim(),
             PasswordSalt = salt, PasswordHash = Hash(password, salt), Role = role,
         };
         await database.RunInTransactionAsync(c =>
@@ -50,7 +50,7 @@ public class AuthService(AppDatabase database)
             c.Insert(user);
             c.Insert(new Wallet { UserId = user.UserId, Balance = 0 });
             if (role == Roles.Worker) c.Insert(new WorkerProfile { WorkerId = user.UserId });
-            c.Insert(new Notification { UserId = user.UserId, Title = "Welcome to Local Gig!", Body = role == Roles.Client ? "Post your first gig with the + button." : "Set up your profile, then find gigs near you." });
+            c.Insert(new Notification { UserId = user.UserId, Title = "Welcome to Local Gig!", Body = role == Roles.Client ? "Post your first gig with the + button." : "Set up your profile, then find gigs near you.", Link = role == Roles.Client ? "//client/post" : "workerprofile" });
         });
         await SetSessionAsync(user);
         return (user, null);
@@ -60,7 +60,7 @@ public class AuthService(AppDatabase database)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password)) return (null, "Enter your email and password.");
         var db = await database.GetAsync();
-        var mail = email.Trim();
+        var mail = email.Trim().ToLowerInvariant();
         var user = await db.Table<User>().Where(u => u.Email == mail).FirstOrDefaultAsync();
         if (user is null || Hash(password, user.PasswordSalt) != user.PasswordHash) return (null, "Incorrect email or password.");
         if (user.IsBlocked) return (null, "This account has been blocked. Please contact support.");
@@ -98,12 +98,14 @@ public class AuthService(AppDatabase database)
         return null;
     }
 
-    public async Task<string?> UpdateProfileAsync(string fullName, string phone, string barangay)
+    public async Task<string?> UpdateProfileAsync(string fullName, string phone, string barangay, string? photoPath = null)
     {
         if (CurrentUser is null) return "Not signed in.";
-        if (string.IsNullOrWhiteSpace(fullName)) return "Name is required.";
+        if (string.IsNullOrWhiteSpace(fullName) || fullName.Trim().Length < 3) return "Please enter your full name.";
         if (!Regex.IsMatch(phone.Replace(" ", ""), @"^(09|\+639)\d{9}$")) return "Mobile number must look like 0917 123 4567.";
+        if (string.IsNullOrWhiteSpace(barangay)) return "Please enter your barangay.";
         CurrentUser.FullName = fullName.Trim(); CurrentUser.Phone = phone.Trim(); CurrentUser.Barangay = barangay.Trim();
+        if (photoPath is not null) CurrentUser.PhotoPath = photoPath;
         var db = await database.GetAsync();
         await db.UpdateAsync(CurrentUser);
         return null;
