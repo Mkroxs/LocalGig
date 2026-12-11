@@ -68,17 +68,6 @@ public class AuthService(AppDatabase database)
         return (user, null);
     }
 
-    public async Task<User?> RestoreSessionAsync()
-    {
-        var id = Preferences.Get(SessionKey, 0);
-        if (id == 0) return null;
-        var db = await database.GetAsync();
-        var user = await db.FindAsync<User>(id);
-        if (user is null || user.IsBlocked) { Logout(); return null; }
-        CurrentUser = user;
-        return user;
-    }
-
     public async Task RefreshCurrentAsync()
     {
         if (CurrentUser is null) return;
@@ -109,6 +98,17 @@ public class AuthService(AppDatabase database)
         var db = await database.GetAsync();
         await db.UpdateAsync(CurrentUser);
         return null;
+    }
+
+    public async Task<User?> RestoreSessionAsync()
+    {
+        var id = Preferences.Get(SessionKey, 0);
+        if (id == 0) return null;
+        var db = await database.GetAsync();
+        var user = await db.FindAsync<User>(id);
+        if (user is null || user.IsBlocked) { Logout(); return null; }
+        CurrentUser = user;
+        return user;
     }
 
     private Task SetSessionAsync(User user)

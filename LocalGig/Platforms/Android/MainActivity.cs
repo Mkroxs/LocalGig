@@ -12,7 +12,7 @@ public class MainActivity : MauiAppCompatActivity
 {
     protected override void OnCreate(Bundle? savedInstanceState)
     {
-        base.OnCreate(savedInstanceState);
+        base.OnCreate(null);
         if (Window is { } window)
         {
 #pragma warning disable CA1422
